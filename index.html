@@ -2301,7 +2301,7 @@ if (typeof module !== "undefined") {
     var S = G.shot, best = store.get(KEY.shotBest) || 0, live = S && !S.over;
     var h = header() + '<div><h2>Shot Maker</h2><p class="muted">Real rallies on a four-wall court. You aim every shot. Five opponents, each a game to ' + SHOT_TO + ".</p></div>";
     h += '<div class="panel"><ul class="rules">' +
-      '<li><span class="tag">1</span><span>When the ball comes to you, the view zooms in. Draw a line to where you want to hit: the front wall, a side wall first, or the roof first. You have a 2-second shot clock, so be quick. Every few points on your serve you get a corner kill chance: 5 seconds to hit a target in the corner and win the point.</span></li>' +
+      '<li><span class="tag">1</span><span>When the ball comes to you, the view zooms in. Draw a line to where you want to hit: the front wall, a side wall first, or the roof first. You have a 2-second shot clock, so be quick. Every few points, during a rally on your serve, you get a corner kill chance: 5 seconds to hit a target in the corner and win the point. It never comes on the serve itself.</span></li>' +
       '<li><span class="tag">2</span><span>Your opponent tries to return it. If they do, the rally goes on and you aim again.</span></li>' +
       '<li><span class="tag">3</span><span>Low shots are hard to return but risky: draw onto the floor and the ball skips. A low pinch off the side wall is even harder to reach. A roof shot is safe and pushes them deep. Aim away from your opponent and at their weaker hand.</span></li>' +
       '<li><span class="tag">4</span><span>Only the server scores. Win the rally on their serve and the serve is yours. First to ' + SHOT_TO + " wins.</span></li>" +
@@ -2492,7 +2492,7 @@ if (typeof module !== "undefined") {
   /* ---- a rally ---- */
   function smStartRally() {
     var S = G.shot, g = S.game;
-    SM.target = null; SM.path = null; SM.hard = false; SM.clock = 0;
+    SM.target = null; SM.path = null; SM.hard = false; SM.clock = 0; SM.rs = 0; /* your shots this rally */
     if (SM.f !== SM.f0) camTo(false, 250);
     if (g.srv === 0) { SM.you.x = 1; SM.you.z = 17.5; SM.opp.x = -2; SM.opp.z = 31; SM.ball = { x: 1.9, y: 3.2, z: 17.5 }; smAim("Your serve. Draw a line to the front wall."); }
     else { SM.opp.x = -1; SM.opp.z = 17.5; SM.you.x = 2; SM.you.z = 31; SM.ball = { x: -0.1, y: 3.2, z: 17.5 }; msg("Their serve."); smDraw(); pause(700, smAiServe); }
@@ -2500,8 +2500,8 @@ if (typeof module !== "undefined") {
   var SHOT_CLOCK = 2000, KILL_CLOCK = 5000, KILL_R = 1.3;
   function smAim(text) {
     SM.phase = "zoom"; SM.clock = 0; SM.ck = null;
-    if (SM.kc <= 0 && G.shot.game.srv === 0) {
-      /* corner kill chance: only on your serve, so hitting it wins the point */
+    if (SM.kc <= 0 && G.shot.game.srv === 0 && SM.rs > 0) {
+      /* corner kill chance: in a rally you're serving (never on the serve itself, you can't kill a serve), so hitting it wins the point */
       var side = SM.opp.x > 0 ? -1 : 1;
       SM.ck = { x: 8.6 * side, y: 1.0, r: KILL_R }; SM.kc = 3 + Math.floor(Math.random() * 2);
       msg("Corner kill chance! Hit the target to win the point."); flash("Corner kill", "Hit the target \u00b7 5 seconds", true);
@@ -2514,7 +2514,7 @@ if (typeof module !== "undefined") {
   }
   /* Releasing the line: on a corner kill chance, inside the target wins the point; anything else is a normal shot */
   function smRelease(sx, sy) {
-    var K = SM.ck;
+    var K = SM.ck; SM.rs++; msg("");
     if (!K) { smShoot(sx, sy); return; }
     var h = aimAt(sx, sy);
     SM.ck = null;
