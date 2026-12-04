@@ -4,18 +4,21 @@
 <style>
 /* Layout: one narrow column, scoreboard-style numbers, a card that flips in on the draw */
 :root {
-  --bg: #090d12;
-  --surface: #121923;
-  --ink: #eef3f8;
-  --muted: #93a1b3;
-  --line: #243142;
-  --accent: #ffb23e;
-  --accent-ink: #1a1204;
-  --win: #4cc487;
-  --loss: #f0877a;
+  /* Colours from the logo: alley green, cream walls, red ball */
+  --bg: #0a120d;
+  --surface: #13211a;
+  --ink: #f0eee4;
+  --muted: #a7b2a6;
+  --line: #27392e;
+  --accent: #e2604a;
+  --accent-ink: #13261b;
+  --btn: #f0eee4;
+  --btn-ink: #13261b;
+  --win: #5fd08f;
+  --loss: #f08a7c;
   --gold: #ffd27a;
-  --gold-soft: #2a2110;
-  --you-soft: #2a2212;
+  --gold-soft: #26261a;
+  --you-soft: #2a1b16;
   --f-display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
   --f-body: "Barlow", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   color-scheme: dark;
@@ -51,7 +54,7 @@ p { margin: 0; }
 .rules { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .rules li { display: grid; grid-template-columns: 32px 1fr; gap: 10px; align-items: start; }
 .rules .tag { font-family: var(--f-display); font-weight: 700; font-size: 17px; color: var(--accent); background: var(--you-soft); border-radius: 6px; text-align: center; padding: 1px 0; font-variant-numeric: tabular-nums; }
-.btn { appearance: none; border: 0; cursor: pointer; background: var(--accent); color: var(--accent-ink); font-weight: 600; font-size: 17px; padding: 14px 18px; border-radius: 10px; width: 100%; min-height: 50px; }
+.btn { appearance: none; border: 0; cursor: pointer; background: var(--btn); color: var(--btn-ink); font-weight: 600; font-size: 17px; padding: 14px 18px; border-radius: 10px; width: 100%; min-height: 50px; }
 .btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn:focus-visible, .linkbtn:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
@@ -132,6 +135,7 @@ p { margin: 0; }
 @media (max-width: 380px) { h1 { font-size: 54px; } .c-ovr b { font-size: 54px; } .bar { grid-template-columns: 74px 1fr 28px; } }
 
 /* Menu, modes and links */
+.foot a.ig { color: var(--accent); font-weight: 600; }
 .linkbtn { appearance: none; background: none; border: 0; color: var(--accent); font-weight: 600; font-size: 15px; padding: 6px 0; cursor: pointer; text-align: left; }
 .top .linkbtn { max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; }
 .mode { appearance: none; text-align: left; cursor: pointer; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 6px; width: 100%; font: inherit; }
@@ -186,7 +190,7 @@ input[type="text"]:focus-visible { outline: 3px solid var(--gold); outline-offse
 /* Game plan and timeout overlay */
 body.ov-open { overflow: hidden; }
 body.ov-open #app { filter: blur(7px) brightness(0.5); pointer-events: none; user-select: none; transition: filter .2s; }
-#ov { position: fixed; inset: 0; z-index: 50; overflow-y: auto; display: flex; align-items: flex-start; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 14px 24px; background: rgba(9, 13, 18, 0.45); }
+#ov { position: fixed; inset: 0; z-index: 50; overflow-y: auto; display: flex; align-items: flex-start; justify-content: center; padding: max(16px, env(safe-area-inset-top)) 14px 24px; background: rgba(6, 12, 8, 0.6); }
 .ov-card { width: 100%; max-width: 560px; margin: auto 0; background: var(--bg); border: 2px solid var(--accent); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6); animation: ovin .22s ease-out both; }
 .ov-card h2 { margin: 0; font-family: var(--f-display); font-size: 30px; line-height: 1.05; }
 .ov-card p { margin: 0; }
@@ -248,7 +252,7 @@ h3.sub { margin: 14px 0 8px; }
 .sec { font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
 .rowcard { appearance: none; width: 100%; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; font: inherit; }
 .rowcard:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
-.rowcard .ic { flex: 0 0 52px; height: 52px; display: grid; place-items: center; font-size: 26px; border-radius: 14px; background: #0d141c; border: 1px solid var(--line); }
+.rowcard .ic { flex: 0 0 52px; height: 52px; display: grid; place-items: center; font-size: 26px; border-radius: 14px; background: #0e1912; border: 1px solid var(--line); }
 .rowcard .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .rowcard .tx b { font-size: 19px; font-weight: 600; }
 .rowcard .tx span { font-size: 14px; color: var(--muted); }
@@ -264,7 +268,7 @@ h3.sub { margin: 14px 0 8px; }
 .pip{width:24px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
 .pip.w{background:#1f6b45;color:#dff7e8}.pip.l{background:#6b2530;color:#fbe2e5}
 .vsline{text-align:center;color:var(--muted);font-weight:700;letter-spacing:.12em;margin:6px 0}
-.select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line,#2a3442);background:var(--surface-2,#0e141c);color:inherit;font:inherit;margin-top:6px}
+.select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line,#27392e);background:var(--surface-2,#0e1912);color:inherit;font:inherit;margin-top:6px}
 .field{margin:14px 0 8px}
 .tiemsg{margin:10px 0 0;text-align:center}
 </style>
@@ -1354,7 +1358,7 @@ if (typeof module !== "undefined") {
   }
 
   /* ---------- home ---------- */
-  var LOGO = '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><rect x="2" y="2" width="44" height="44" rx="11" fill="#121923" stroke="#ffb23e" stroke-width="2.5"/><path d="M11 36V12h26v24" fill="none" stroke="#eef3f8" stroke-width="2.5" stroke-linejoin="round"/><path d="M11 36h26" stroke="#eef3f8" stroke-width="2.5"/><circle cx="24" cy="26" r="4.2" fill="#ffb23e"/></svg>';
+  var LOGO = '<svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true"><circle cx="24" cy="24" r="22.5" fill="#253a2e" stroke="#f0eee4" stroke-opacity=".25" stroke-width="1.5"/><path d="M15.5 14.5h2.6v10.8L10.2 35v-6.4z" fill="#d8d3c4"/><path d="M32.5 14.5h-2.6v10.8l7.9 9.7v-6.4z" fill="#d8d3c4"/><rect x="19.4" y="14.5" width="9.2" height="10.4" rx=".4" fill="#f0eee4"/><circle cx="24.6" cy="18.2" r="1.5" fill="#cc4d3b"/></svg>';
   function rowCard(act, icon, title, sub, trail) {
     return '<button class="rowcard" data-act="' + act + '"><span class="ic">' + icon + '</span><span class="tx"><b>' + title + "</b><span>" + sub + "</span></span>" + trail + "</button>";
   }
@@ -1398,7 +1402,8 @@ if (typeof module !== "undefined") {
       rowCard("openTables", "\ud83d\udcca", "Weekly tables", "Most wins and longest unbeaten run.", '<span class="arrow">\u203a</span>') +
       rowCard("shareGame", "\ud83e\udd1d", "Challenge a mate", "Send the game on WhatsApp or by message.", '<span class="arrow">\u203a</span>') +
       (API && G.online === false ? banner("Can't reach the online leaderboard right now. Weekly scores will be saved on this device.") : "") +
-      '<p class="small muted foot">Unofficial fan game. Players are real names from the 2026 GAA Handball 4-Wall rankings and entry list, with estimated ratings that are not official. Legends Only uses retired greats, rated at their peak (estimates). Some county players are made up.</p>';
+      '<p class="small muted foot">Unofficial fan game. Players are real names from the 2026 GAA Handball 4-Wall rankings and entry list, with estimated ratings that are not official. Legends Only uses retired greats, rated at their peak (estimates). Some county players are made up.</p>' +
+      '<p class="small muted foot">Want to get in touch? Message <a class="ig" href="https://www.instagram.com/thehandballalley" target="_blank" rel="noopener">@thehandballalley on Instagram</a>.</p>';
     return h;
   }
 
@@ -1997,13 +2002,13 @@ if (typeof module !== "undefined") {
     var W = 1080, H = 1350, cv = document.createElement("canvas"), x, i;
     cv.width = W; cv.height = H; x = cv.getContext("2d");
     var FD = '"Barlow Condensed","Arial Narrow",Impact,sans-serif', FB = 'Barlow,Arial,Helvetica,sans-serif';
-    var bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#151f2c"); bg.addColorStop(1, "#080c11"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
-    x.strokeStyle = "rgba(255,178,62,0.45)"; x.lineWidth = 6; x.strokeRect(36, 36, W - 72, H - 72);
+    var bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1a2e22"); bg.addColorStop(1, "#08100b"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.strokeStyle = "rgba(226,96,74,0.5)"; x.lineWidth = 6; x.strokeRect(36, 36, W - 72, H - 72);
     x.textAlign = "center"; x.textBaseline = "alphabetic";
-    x.fillStyle = "#ffb23e"; fitFont(x, m.kicker, W - 180, 44, 600, FB); x.fillText(m.kicker, W / 2, 150);
-    x.fillStyle = "#ffffff"; fitFont(x, m.big, W - 160, 340, 700, FD); x.fillText(m.big, W / 2, 500);
-    x.fillStyle = "#cfe0fa"; fitFont(x, m.line, W - 160, 58, 600, FB); x.fillText(m.line, W / 2, 595);
-    x.fillStyle = "#ffffff";
+    x.fillStyle = "#e2604a"; fitFont(x, m.kicker, W - 180, 44, 600, FB); x.fillText(m.kicker, W / 2, 150);
+    x.fillStyle = "#f0eee4"; fitFont(x, m.big, W - 160, 340, 700, FD); x.fillText(m.big, W / 2, 500);
+    x.fillStyle = "#d8d3c4"; fitFont(x, m.line, W - 160, 58, 600, FB); x.fillText(m.line, W / 2, 595);
+    x.fillStyle = "#f0eee4";
     (m.lines || []).slice(0, 4).forEach(function (t, k) { fitFont(x, t, W - 160, 44, 500, FB); x.fillText(t, W / 2, 695 + k * 62); });
     var n = m.pips.length;
     if (n) {
@@ -2011,12 +2016,12 @@ if (typeof module !== "undefined") {
       for (i = 0; i < n; i++) {
         var rr = Math.floor(i / perRow), inRow = Math.min(perRow, n - rr * perRow), rowW = inRow * cell + (inRow - 1) * gap;
         var px = (W - rowW) / 2 + (i % perRow) * (cell + gap), py = top + rr * (cell + gap);
-        x.fillStyle = m.pips[i] ? "#4cc487" : "#f0877a";
+        x.fillStyle = m.pips[i] ? "#5fd08f" : "#f08a7c";
         x.beginPath(); if (x.roundRect) x.roundRect(px, py, cell, cell, 8); else x.rect(px, py, cell, cell); x.fill();
       }
     }
-    x.fillStyle = "#ffffff"; x.font = "700 64px " + FD; x.fillText("THE HANDBALL ALLEY", W / 2, 1250);
-    x.fillStyle = "#93a1b3"; x.font = "500 28px " + FB; x.fillText("Unofficial fan game \u00b7 40x20 handball, simulated", W / 2, 1296);
+    x.fillStyle = "#f0eee4"; x.font = "700 64px " + FD; x.fillText("THE HANDBALL ALLEY", W / 2, 1250);
+    x.fillStyle = "#a7b2a6"; x.font = "500 28px " + FB; x.fillText("Unofficial fan game \u00b7 40x20 handball, simulated", W / 2, 1296);
     return cv.toDataURL("image/png");
   }
   function shareImgURL(m) {
