@@ -249,6 +249,20 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .killwall .band { position: absolute; left: 0; right: 0; background: rgba(226, 96, 74, 0.55); border-top: 2px solid #c4452f; border-bottom: 2px solid #c4452f; }
 .killwall .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 10%; background: #253a2e; }
 .killwall .ball { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #13261b; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.shotwall { position: relative; height: 340px; border-radius: 12px; background: linear-gradient(180deg, #ece8dc, #d3cdbc); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.shotwall .killline { position: absolute; left: 0; right: 0; top: 82%; height: 13%; background: rgba(226, 96, 74, 0.16); border-top: 2px dashed rgba(196, 69, 47, 0.7); }
+.shotwall .killline span { position: absolute; right: 8px; top: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #a8392a; }
+.shotwall .weakside { position: absolute; top: 0; bottom: 5%; width: 50%; background: rgba(95, 208, 143, 0.10); }
+.shotwall .weakside span { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #2f7a52; }
+.shotwall .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 5%; background: #253a2e; }
+.shotwall .opp { position: absolute; bottom: 7%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: #13261b; color: #f0eee4; display: grid; place-items: center; font-size: 12px; font-weight: 700; transition: left .35s ease; }
+.shotwall .ball, .shotwall .mark { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; }
+.shotwall .ball { background: #cc4d3b; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.shotwall .mark { border: 2px solid #cc4d3b; opacity: .5; }
+.shotwall svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.shotmsg { text-align: center; font-weight: 600; min-height: 1.5em; margin: 0; }
+.shotscore { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--f-display); font-size: 34px; font-weight: 700; }
+.shotscore small { font-family: var(--f-body); font-size: 13px; font-weight: 600; color: var(--muted); }
 .champ { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--gold); background: var(--gold-soft); font-size: 14px; }
 .champ b { color: var(--gold); }
 .share-img.story { max-width: 200px; }
@@ -557,6 +571,33 @@ function msResult(m) {
   m.games.forEach(function (g) { pf += g.a; pa += g.b; });
   return { games: m.games.map(function (g) { return { a: g.a, b: g.b, seq: g.seq.slice() }; }), winner: m.wa > m.wb ? 0 : 1, wa: m.wa, wb: m.wb, pf: pf, pa: pa };
 }
+/* ---------- Shot Maker: swipe to aim every shot. A run is five opponents, each a game to 7. ---------- */
+var SHOT_TO = 7, SHOT_OPPS = 5, SHOT_FLOOR = 0.95, SHOT_KILL = 0.82;
+function shotLadder(you) {
+  var pool = PLAYERS.filter(function (p) { return p.id !== you.id; }), used = {}, out = [];
+  var top = pool.slice().sort(function (a, b) { return b.ovr - a.ovr; })[0];
+  [-10, -5, 0, 5].forEach(function (d) {
+    var t = you.ovr + d, best = null;
+    shuffle(pool.slice()).forEach(function (p) { if (!used[p.id] && p.id !== top.id && (!best || Math.abs(p.ovr - t) < Math.abs(best.ovr - t))) best = p; });
+    used[best.id] = 1; out.push(best);
+  });
+  out.push(top); /* the last opponent is the best player in the game */
+  return out;
+}
+function shotWeak(p) { return p.L <= p.R ? "L" : "R"; }
+/* Where the ball lands (0..1 across and down the front wall) after a little scatter, and whether it wins the rally */
+function shotPlay(you, opp, tx, ty, oppX) {
+  var sd = clamp(0.045 + (88 - you.ovr) * 0.002, 0.03, 0.1);
+  var lx = clamp(tx + gauss() * sd, 0, 1), ly = clamp(ty + gauss() * sd, 0, 1.05);
+  if (ly > SHOT_FLOOR) return { lx: lx, ly: ly, kind: "floor", win: false };
+  var kind = ly >= SHOT_KILL ? "kill" : ly >= 0.62 ? "low" : ly >= 0.3 ? "mid" : "ceiling";
+  var p = { kill: 0.62, low: 0.42, mid: 0.25, ceiling: 0.35 }[kind];
+  p += 0.3 * (Math.abs(lx - oppX) - 0.3);
+  if ((shotWeak(opp) === "L") === (lx < 0.5)) p += 0.08;
+  p -= (opp.ovr - you.ovr) * 0.02;
+  return { lx: lx, ly: ly, kind: kind, win: Math.random() < clamp(p, 0.05, 0.95) };
+}
+
 /* ---------- Handball knowledge questions: answer right before a match for a small edge ---------- */
 var QUIZ_EDGE = 1.5;
 var QUIZ_GENERAL = [
@@ -1258,7 +1299,7 @@ if (typeof module !== "undefined") {
     set: function (k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
     del: function (k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
   };
-  var KEY = { profile: "h180.profile", week: "h180.week", run: "h180.run", career: "h180.career", scores: "h180.scores", size: "h180.size", county: "h180.county", daily: "h180.daily", legends: "h180.legends" };
+  var KEY = { profile: "h180.profile", week: "h180.week", run: "h180.run", career: "h180.career", scores: "h180.scores", size: "h180.size", county: "h180.county", daily: "h180.daily", legends: "h180.legends", shot: "h180.shot", shotBest: "h180.shotBest" };
 
   var G = {
     mode: null, screen: "home", sizeKey: store.get(KEY.size) || "short",
@@ -1268,7 +1309,7 @@ if (typeof module !== "undefined") {
     online: null, submit: null,
     tabSort: "wins", tableWeek: 0, board: null, boardState: "idle",
     cph: store.get(KEY.county), cphView: null, daily: store.get(KEY.daily), dailyView: null, day: dayIndex(Date.now()), pickCounty: "", career: store.get(KEY.career), create: { name: "", pts: { L: 0, R: 0, P: 0, S: 0 } }, randomPick: null, confirmNew: false, careerMsg: "",
-    leg: store.get(KEY.legends), legPick: null
+    leg: store.get(KEY.legends), legPick: null, shot: store.get(KEY.shot), shotMsg: "", shotBusy: false
   };
   if (!SIZES[G.sizeKey]) G.sizeKey = "short";
 
@@ -1366,6 +1407,7 @@ if (typeof module !== "undefined") {
     if (G.mode === "county") return "COUNTY CHAMPIONSHIP";
     if (G.mode === "daily") return "DAILY DRAW";
     if (G.mode === "legends") return "LEGENDS ONLY";
+    if (G.mode === "shot") return "SHOT MAKER";
     if (G.mode === "classic") return "CLASSIC \u00b7 " + target() + "\u20130";
     return "THE HANDBALL ALLEY";
   }
@@ -1485,6 +1527,7 @@ if (typeof module !== "undefined") {
         '<li><span class="tag">\ud83c\udfc6</span><span>Weekly challenge: the same draw for everyone all week. Play as often as you like. Your best result goes on the online table.</span></li>' +
         '<li><span class="tag">\ud83d\uddfa\ufe0f</span><span>County Championship: pick a county and win a 32-county knockout. Each tie is two singles and a doubles.</span></li>' +
         '<li><span class="tag">\u2b50</span><span>Legends Only: draw a retired great and take on the rest in a knockout or a league.</span></li>' +
+        '<li><span class="tag">\ud83c\udfaf</span><span>Shot Maker: you aim every shot yourself. Swipe or tap where the ball should hit the front wall and beat five opponents in a row.</span></li>' +
         '<li><span class="tag">\ud83d\udcc8</span><span>Career: build your own player, train before every match, and climb from Junior B to Senior.</span></li></ul></div>';
     }
     if (G.homeMsg) h += '<div class="banner good">' + esc(G.homeMsg) + "</div>";
@@ -1493,6 +1536,7 @@ if (typeof module !== "undefined") {
       '<div class="sec">Game modes</div>' +
       rowCard("openWeekly", "\ud83c\udfc6", "Weekly challenge", esc(wkStatus), wr ? '<span class="arrow">\u203a</span>' : '<span class="pill">' + (inProg ? "Resume" : "Play") + "</span>") + champLine() +
       rowCard("openCounty", "\ud83d\uddfa\ufe0f", "County Championship", esc(cStatus), cp && cp.stage === "champ" ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
+      rowCard("openShot", "\ud83c\udfaf", "Shot Maker", esc(G.shot && !G.shot.over ? "Run in progress: opponent " + (G.shot.idx + 1) + " of " + SHOT_OPPS + "." : "Swipe to aim every shot. Beat five opponents."), G.shot && !G.shot.over ? '<span class="pill">Resume</span>' : '<span class="pill">New</span>') +
       rowCard("openLegends", "\u2b50", "Legends Only", esc(lgStatus), lgLive ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
       rowCard("openCareer", "\ud83d\udcc8", "Career", esc(carStatus), c ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
       '<div class="sec">Play with mates</div>' +
@@ -2048,6 +2092,12 @@ if (typeof module !== "undefined") {
   }
   function shareModel() {
     var r, pips = [], T;
+    if (G.mode === "shot" && G.shot) {
+      var S = G.shot, beat = S.results.filter(Boolean).length;
+      return { kicker: "SHOT MAKER", big: beat + "/" + SHOT_OPPS, line: beat === SHOT_OPPS ? "Beat all five, the boss included" : "opponents beaten",
+        lines: ["Playing as " + S.you.name, "Every shot aimed by hand"], pips: S.results.map(function (x) { return x ? 1 : 0; }),
+        text: "The Handball Alley, Shot Maker: I beat " + beat + " of " + SHOT_OPPS + " opponents with " + S.you.name + ", aiming every shot myself. Can you beat the boss?" };
+    }
     if (G.mode === "daily" && G.daily && G.daily.today) {
       var dd = G.daily, td = dd.today, num = Math.max(1, td.day - DAILY_EPOCH + 1), sc = td.games.map(function (g) { return g.you + "\u2013" + g.opp; }).join(", ");
       return {
@@ -2213,6 +2263,101 @@ if (typeof module !== "undefined") {
       '<p id="share-msg" class="' + (G.shareMsg ? "ok" : "small muted") + '">' + esc(G.shareMsg || "On a phone, press and hold the picture to save it.") + "</p></div>";
   }
 
+  /* ---------- Shot Maker ---------- */
+  function shotHomeScreen() {
+    var S = G.shot, best = store.get(KEY.shotBest) || 0, live = S && !S.over;
+    var h = header() + '<div><h2>Shot Maker</h2><p class="muted">You aim every shot. Five opponents, each a game to ' + SHOT_TO + ".</p></div>";
+    h += '<div class="panel"><ul class="rules">' +
+      '<li><span class="tag">1</span><span>Swipe or tap where you want the ball to hit the front wall.</span></li>' +
+      '<li><span class="tag">2</span><span>Low shots near the floor are kill shots and win most rallies. Go too low and it hits the floor first.</span></li>' +
+      '<li><span class="tag">3</span><span>Hit it away from your opponent, and to their weaker hand (shaded green). Higher shots are safer but easier to return.</span></li>' +
+      '<li><span class="tag">4</span><span>Only the server scores. Win the rally when they serve and the serve is yours. First to ' + SHOT_TO + " wins.</span></li>" +
+      '<li><span class="tag">5</span><span>Opponents get tougher. The last one is the best player in the game. Your player\'s rating decides how accurate your shots are.</span></li></ul>' +
+      '<div class="stat"><span>Best run</span><b>' + best + " of " + SHOT_OPPS + " beaten</b></div>" +
+      (live ? '<button class="btn" data-act="shotResume">Resume your run</button><button class="btn ghost" data-act="shotNew">Start a new run</button>'
+        : '<button class="btn" data-act="shotNew">Draw a player and start</button>') + "</div>";
+    if (live) h += cardHTML(S.you, { reveal: false });
+    return h;
+  }
+  function shotPlayScreen() {
+    var S = G.shot, g = S.game, opp = S.opps[S.idx], weak = shotWeak(opp);
+    var h = header() + '<div class="panel"><div class="stat"><span class="muted">Opponent ' + (S.idx + 1) + " of " + SHOT_OPPS + (S.idx === SHOT_OPPS - 1 ? " \u00b7 the boss" : "") + "</span><b>" + esc(opp.name) + " \u00b7 " + opp.ovr + "</b></div>" +
+      '<div class="shotscore"><span>' + g.a + ' <small>' + esc(surname(S.you.name)) + (g.srv === 0 ? " \u2022 serving" : "") + '</small></span><span><small>' + (g.srv === 1 ? "serving \u2022 " : "") + esc(surname(opp.name)) + "</small> " + g.b + "</span></div>";
+    if (S.over || g.done) {
+      var won = g.a > g.b;
+      h += '<p class="verdict ' + (won ? "win" : "loss") + '">' + (won ? "You beat " + esc(surname(opp.name)) + " " + g.a + "\u2013" + g.b : esc(surname(opp.name)) + " wins " + g.b + "\u2013" + g.a) + "</p>";
+      if (won && S.idx < SHOT_OPPS - 1) h += '<button class="btn" data-act="shotNext">Next opponent</button>';
+      else {
+        h += '<p class="lead" style="text-align:center">' + (won ? "You beat all five. Shot maker." : "Run over. You beat " + S.results.filter(Boolean).length + " of " + SHOT_OPPS + ".") + "</p>" +
+          '<button class="btn" data-act="shotNew">Start a new run</button>';
+      }
+      h += "</div>";
+      if (S.over) h += sharePanel();
+      return h;
+    }
+    h += '<p class="shotmsg" id="shotmsg">' + esc(G.shotMsg || (g.srv === 0 ? "Your serve. Pick your spot." : "Their serve. Return it where it hurts.")) + "</p>" +
+      '<div class="shotwall" id="shotwall" aria-label="Front wall. Tap or swipe where the ball should hit.">' +
+      '<i class="weakside" style="' + (weak === "L" ? "left:0" : "right:0") + '"><span>WEAK HAND</span></i>' +
+      '<i class="killline"><span>KILL</span></i><i class="floor"></i>' +
+      (S.last ? '<i class="mark" style="left:' + (S.last.lx * 100) + "%;top:" + (Math.min(S.last.ly, 1) * 100) + '%"></i>' : "") +
+      '<i class="opp" id="shotopp" style="left:' + (g.oppX * 100) + '%">' + esc(surname(opp.name).slice(0, 3).toUpperCase()) + "</i>" +
+      '<svg id="shotsvg"></svg></div>' +
+      '<p class="small muted" style="text-align:center">Swipe or tap where the ball should hit the wall.</p></div>';
+    return h;
+  }
+  function shotNewGame(S) { S.game = { a: 0, b: 0, srv: Math.random() < 0.5 ? 0 : 1, oppX: pick([0.25, 0.5, 0.75]), done: false }; S.last = null; }
+  function shotSave() { store.set(KEY.shot, G.shot); }
+  /* Plays one shot aimed at (tx, ty) on the wall, with the ball flying there before the result shows */
+  function shotFire(tx, ty) {
+    var S = G.shot; if (!S || S.over || G.shotBusy) return;
+    var g = S.game, opp = S.opps[S.idx], r = shotPlay(S.you, opp, tx, ty, g.oppX);
+    G.shotBusy = true;
+    var wall = document.getElementById("shotwall"), ball = document.createElement("i");
+    if (wall) {
+      ball.className = "ball"; ball.style.left = "50%"; ball.style.top = "100%"; wall.appendChild(ball);
+      ball.animate ? ball.animate([{ left: "50%", top: "100%", transform: "scale(1.6)" }, { left: (r.lx * 100) + "%", top: (Math.min(r.ly, 1) * 100) + "%", transform: "scale(1)" }], { duration: reduce ? 0 : 320, easing: "ease-out", fill: "forwards" }) : null;
+    }
+    setTimeout(function () {
+      var serving = g.srv === 0, msg;
+      if (r.win) { if (serving) g.a++; else g.srv = 0; }
+      else { if (!serving) g.b++; else g.srv = 1; }
+      var what = { floor: "Into the floor.", kill: "Kill shot!", low: "Low and hard.", mid: "Mid-wall.", ceiling: "Up off the ceiling." }[r.kind];
+      if (r.win) msg = what + (serving ? " Point to you." : " Serve's yours.");
+      else msg = r.kind === "floor" ? what + (serving ? " Serve goes over." : " Point to them.") : what + " They got it back" + (serving ? ". Serve goes over." : ". Point to them.");
+      G.shotMsg = msg; S.last = { lx: r.lx, ly: r.ly };
+      g.oppX = pick([0.25, 0.5, 0.75]);
+      if (g.a >= SHOT_TO || g.b >= SHOT_TO) {
+        g.done = true; var won = g.a > g.b; S.results.push(won);
+        if (!won || S.idx === SHOT_OPPS - 1) {
+          S.over = true;
+          var beat = S.results.filter(Boolean).length; if (beat > (store.get(KEY.shotBest) || 0)) store.set(KEY.shotBest, beat);
+        }
+      }
+      shotSave(); G.shotBusy = false; render();
+    }, reduce ? 0 : 380);
+  }
+  /* Swipe or tap on the wall: the ball goes where the finger is released */
+  (function () {
+    var drag = null;
+    function rel(e, wall) { var b = wall.getBoundingClientRect(); return { x: clamp((e.clientX - b.left) / b.width, 0, 1), y: clamp((e.clientY - b.top) / b.height, 0, 1), b: b }; }
+    document.addEventListener("pointerdown", function (e) {
+      var wall = e.target.closest && e.target.closest("#shotwall"); if (!wall || G.shotBusy) return;
+      e.preventDefault(); try { wall.setPointerCapture(e.pointerId); } catch (x) {}
+      drag = { wall: wall, start: rel(e, wall) };
+    });
+    document.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      var p = rel(e, drag.wall), svg = document.getElementById("shotsvg");
+      if (svg) svg.innerHTML = '<line x1="' + (drag.start.x * 100) + '%" y1="' + (drag.start.y * 100) + '%" x2="' + (p.x * 100) + '%" y2="' + (p.y * 100) + '%" stroke="#cc4d3b" stroke-width="4" stroke-linecap="round" stroke-opacity=".6"/><circle cx="' + (p.x * 100) + '%" cy="' + (p.y * 100) + '%" r="12" fill="none" stroke="#cc4d3b" stroke-width="3"/>';
+    });
+    document.addEventListener("pointerup", function (e) {
+      if (!drag) return;
+      var p = rel(e, drag.wall); drag = null;
+      shotFire(p.x, p.y);
+    });
+    document.addEventListener("pointercancel", function () { drag = null; });
+  })();
+
   /* ---------- render and persistence ---------- */
   function persist() {
     if (G.mode === "career" && G.career) store.set(KEY.career, G.career);
@@ -2254,6 +2399,8 @@ if (typeof module !== "undefined") {
     else if (s === "countyRun") h = countyRunScreen();
     else if (s === "legendsHome") h = legendsHomeScreen();
     else if (s === "legendsRun") h = legendsRunScreen();
+    else if (s === "shotHome") h = shotHomeScreen();
+    else if (s === "shotPlay") h = shotPlayScreen();
     else h = createScreen();
     if (G.last && !G.last.shown && G.busy) h = liveView(h, G.last);
     app.innerHTML = h;
@@ -2698,6 +2845,14 @@ if (typeof module !== "undefined") {
     },
 
     /* legends only */
+    openShot: function () { G.mode = "shot"; G.copied = ""; go("shotHome"); },
+    shotNew: function () {
+      var you = drawPlayer([]);
+      G.shot = { you: you, opps: shotLadder(you), idx: 0, results: [], over: false };
+      shotNewGame(G.shot); shotSave(); G.shotMsg = "You drew " + you.name + " (" + you.ovr + "). " + (G.shot.game.srv === 0 ? "Your serve." : "Their serve."); go("shotPlay");
+    },
+    shotResume: function () { G.shotMsg = ""; go("shotPlay"); },
+    shotNext: function () { var S = G.shot; if (!S || S.over) return; S.idx++; shotNewGame(S); shotSave(); G.shotMsg = "Next up: " + S.opps[S.idx].name + "."; go("shotPlay"); },
     openLegends: function () { G.mode = "legends"; G.last = null; G.drawn = false; G.copied = ""; go("legendsHome"); },
     legDraw: function () { G.legPick = null; runDraw(function () { return LEGENDS[Math.floor(Math.random() * LEGENDS.length)]; }, function (p) { G.legPick = p; }, LEGENDS); },
     legStart: function (b) {
