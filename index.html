@@ -273,10 +273,10 @@ h3.sub { margin: 14px 0 8px; }
 
 <script>
 /* SETTINGS: the only part you edit if you host this file yourself.
-   To turn on the online leaderboard, paste your Google Apps Script web app address between the quotes.
+   API_URL: the online leaderboard address (a Cloudflare Worker).
    Leave it empty to play without an online leaderboard (scores then stay on the player's own device).
    SHARE_URL: the web address you want in shared messages. Leave empty to use the page's own address. */
-window.GAME_CONFIG = { API_URL: "", SHARE_URL: "" };
+window.GAME_CONFIG = { API_URL: "https://handball-leaderboard.thehandballalley.workers.dev/", SHARE_URL: "" };
 </script>
 <script>
 /* ENGINE: players, match simulation, league and championship flow (no DOM) */
@@ -1208,7 +1208,7 @@ if (typeof module !== "undefined") {
   function weekRec() { var w = store.get(KEY.week); return w && w.week === G.week ? w : null; }
   function freshWeek() { G.week = weekIndex(Date.now()); }
 
-  /* ---------- online leaderboard (Google Sheet script). Without an address, the game stays on this device. ---------- */
+  /* ---------- online leaderboard (Cloudflare Worker). Without an address, the game stays on this device. ---------- */
   function api(params) {
     return new Promise(function (resolve, reject) {
       if (!API) { reject(new Error("offline")); return; }
