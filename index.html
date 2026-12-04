@@ -245,6 +245,10 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .srvbar .z2 { left: 40%; width: 20%; background: rgba(95, 208, 143, 0.25); }
 .srvbar .z3 { left: 46%; width: 8%; background: rgba(95, 208, 143, 0.55); }
 .srvbar .mk { top: 6px; bottom: 6px; width: 6px; margin-left: -3px; border-radius: 3px; background: var(--ink); box-shadow: 0 0 0 2px var(--bg); }
+.killwall { position: relative; height: 240px; border-radius: 12px; background: linear-gradient(180deg, #e9e5d8, #cfc9b8); overflow: hidden; cursor: pointer; touch-action: manipulation; }
+.killwall .band { position: absolute; left: 0; right: 0; background: rgba(226, 96, 74, 0.55); border-top: 2px solid #c4452f; border-bottom: 2px solid #c4452f; }
+.killwall .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 10%; background: #253a2e; }
+.killwall .ball { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #13261b; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .champ { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--gold); background: var(--gold-soft); font-size: 14px; }
 .champ b { color: var(--gold); }
 .share-img.story { max-width: 200px; }
@@ -500,6 +504,17 @@ function msPoint(m) {
   var diff = g.srv === 0 ? (y + SERVE + m.sq) - o : (o + SERVE) - y, p = 1 / (1 + Math.exp(-diff / SCALE));
   if (Math.random() < p) { if (g.srv === 0) { g.a++; g.seq.push(0); } else { g.b++; g.seq.push(1); } }
   else g.srv = 1 - g.srv;
+  msEnd(m);
+}
+/* Settles one rally from outside (the kill shot): the winner scores if serving, otherwise wins the serve back */
+function msForce(m, youWin) {
+  var g = m.g;
+  if (youWin) { if (g.srv === 0) { g.a++; g.seq.push(0); } else g.srv = 0; }
+  else { if (g.srv === 1) { g.b++; g.seq.push(1); } else g.srv = 1; }
+  msEnd(m);
+}
+function msEnd(m) {
+  var g = m.g;
   if (g.a < g.target && g.b < g.target) return;
   m.games.push({ a: g.a, b: g.b, seq: g.seq });
   if (g.a > g.b) m.wa++; else m.wb++;
@@ -508,17 +523,34 @@ function msPoint(m) {
   else if (m.games.length === 2 && m.wa === 1 && m.wb === 1) msNewGame(m, 11, Math.random() < 0.5);
   else { m.done = true; m.g = null; }
 }
-/* Key moments where a timeout is offered: well behind late in a game, or the start of a tiebreak */
+/* Match point: the side serving is one point from the match (only the server can score) */
+function msMatchPoint(m) {
+  var g = m.g; if (!g) return 0;
+  if (g.srv === 0 && g.a === g.target - 1 && (m.wa === 1 || g.target === 11)) return 1;
+  if (g.srv === 1 && g.b === g.target - 1 && (m.wb === 1 || g.target === 11)) return -1;
+  return 0;
+}
+/* Key moments: well behind late in a game or the start of a tiebreak (once per game), and every match point */
 function msKey(m) {
-  if (m.done || m.offered[m.games.length]) return null;
+  if (m.done) return null;
   var g = m.g;
-  if (g.target === 11 && g.a === 0 && g.b === 0) return "tb";
-  if (m.toLeft >= 1 && g.target === 15 && g.b >= 9 && g.b - g.a >= 5) return "behind";
+  if (!m.offered[m.games.length]) {
+    if (g.target === 11 && g.a === 0 && g.b === 0) return "tb";
+    if (m.toLeft >= 1 && g.target === 15 && g.b >= 9 && g.b - g.a >= 5) return "behind";
+  }
+  if (msMatchPoint(m)) return "mp";
   return null;
 }
 function msRun(m) {
-  while (!m.done) { var k = msKey(m); if (k) { m.offered[m.games.length] = true; return k; } msPoint(m); }
+  while (!m.done) { var k = msKey(m); if (k) { if (k !== "mp") m.offered[m.games.length] = true; return k; } msPoint(m); }
   return null;
+}
+/* Kill shot window (share of the wall): wider with more Skill than the opponent; when saving match points it
+   narrows with every save and the further behind you are */
+function killWindow(yS, oS, saving, saves, deficit) {
+  var w = 0.14 + clamp(0.004 * (yS - oS), -0.05, 0.05);
+  if (saving) w *= Math.pow(0.8, saves) * Math.max(0.4, 1 - 0.05 * Math.max(0, deficit - 1));
+  return Math.max(0.03, w);
 }
 function msResult(m) {
   var pf = 0, pa = 0;
@@ -1446,7 +1478,7 @@ if (typeof module !== "undefined") {
         '<li><span class="tag">1</span><span>Draw a player at random. Play a league, then the knockout championship.</span></li>' +
         '<li><span class="tag">2</span><span>Draw a doubles partner and do it all again as a pair.</span></li>' +
         '<li><span class="tag">3</span><span>A match is two games to 15. At one game each, a tiebreak to 11 decides it. Only the server scores.</span></li>' +
-        '<li><span class="tag">4</span><span>Before each match, read the matchup and pick a game plan. Then answer a quick handball question: get it right for a small edge. If you fall well behind late in a game, or reach a tiebreak, you get one timeout per match. In a tiebreak, time your serve for an edge on your serves.</span></li>' +
+        '<li><span class="tag">4</span><span>Before each match, read the matchup and pick a game plan. Then answer a quick handball question: get it right for a small edge. If you fall well behind late in a game, or reach a tiebreak, you get one timeout per match. In a tiebreak, time your serve for an edge on your serves. On every match point, for or against you, go for a kill shot. Each match point you save makes the next one harder.</span></li>' +
         '<li><span class="tag">5</span><span>Win every match for a perfect season.</span></li></ul>' +
         '<h3 class="sub">Other ways to play</h3><ul class="rules">' +
         '<li><span class="tag">\ud83d\udd25</span><span>Daily draw: one match a day. Everyone gets the same two players. Win on back-to-back days to build a streak.</span></li>' +
@@ -1509,7 +1541,7 @@ if (typeof module !== "undefined") {
       '<li><span class="tag">1</span><span>Draw a singles player at random. Play the league, then the knockout championship.</span></li>' +
       '<li><span class="tag">2</span><span>Draw a doubles partner at random. Do it all again as a pair.</span></li>' +
       '<li><span class="tag">3</span><span>A match is two games to 15. At one game each, a tiebreak to 11 decides it. Only the server scores.</span></li>' +
-      '<li><span class="tag">4</span><span>Before each match, read the matchup and pick a game plan. Then answer a quick handball question: get it right for a small edge. If you fall well behind late in a game, or reach a tiebreak, you get one timeout per match. In a tiebreak, time your serve for an edge on your serves.</span></li>' +
+      '<li><span class="tag">4</span><span>Before each match, read the matchup and pick a game plan. Then answer a quick handball question: get it right for a small edge. If you fall well behind late in a game, or reach a tiebreak, you get one timeout per match. In a tiebreak, time your serve for an edge on your serves. On every match point, for or against you, go for a kill shot. Each match point you save makes the next one harder.</span></li>' +
       '<li><span class="tag">' + T + "</span><span>Win all of them for a perfect " + T + "\u20130 season.</span></li></ul>" +
       '<button class="btn" data-act="goDraw1">Draw your player</button></div>';
   }
@@ -2299,6 +2331,7 @@ if (typeof module !== "undefined") {
       '<div class="ov-grid">' + opts + "</div>" + (switching ? "" : '<button class="linkbtn ov-cancel" data-act="planCancel">Not yet, go back</button>'));
   }
   function openTimeout(key) {
+    if (key === "mp") { openKill(); return; }
     PLAN.key = key;
     if (key === "tb" && PLAN.m.toLeft < 1) { openServe(); return; }
     var m = PLAN.m, g = m.g, gn = m.games.length, tb = key === "tb";
@@ -2359,6 +2392,45 @@ if (typeof module !== "undefined") {
       '<div class="srvbar"><i class="z1"></i><i class="z2"></i><i class="z3"></i><i class="mk" style="left:' + (pos * 100) + '%"></i></div>' +
       '<button class="btn" data-act="serveGo">Play the tiebreak</button>');
   }
+  /* Kill shot on match point: tap while the ball is in the red band, low on the front wall */
+  var KILL_MS = 1700, KILL_WAIT = 700, KILL_FLOOR = 0.9;
+  function killY(t) { return 0.45 * t + 0.55 * t * t; } /* speeds up as it drops */
+  function openKill() {
+    var m = PLAN.m, g = m.g, side = msMatchPoint(m), saving = side < 0;
+    PLAN.ks = PLAN.ks || { hit: 0, miss: 0, saves: 0 };
+    var w = killWindow(PLAN.mu.you.pr.S, PLAN.mu.opp.pr.S, saving, PLAN.ks.saves, g.b - g.a);
+    var hi = KILL_FLOOR, lo = KILL_FLOOR - w, score = g.a + "\u2013" + g.b;
+    var head = saving ? "Match point against you" : "Match point. Go for the kill";
+    var sub = saving ? "Tap Kill shot when the ball is in the red band to win the serve back. Miss and the match is over."
+      : "Tap Kill shot when the ball is in the red band. Hit it and you win the match. Miss and you lose the serve.";
+    if (saving && PLAN.ks.saves) sub += " You've saved " + PLAN.ks.saves + " already. Each save makes the next one harder.";
+    PLAN.kill = { saving: saving, lo: lo, hi: hi, t0: performance.now() + KILL_WAIT, done: false };
+    openOv('<div class="ov-kicker">' + esc(PLAN.mu.label) + " \u00b7 " + score + '</div><h2 id="ov-title">' + head + '</h2><p class="muted">' + sub + "</p>" +
+      '<div class="killwall" data-act="killTap" role="button" aria-label="Kill shot"><i class="band" style="top:' + (lo * 100) + "%;height:" + (w * 100) + '%"></i><i class="floor"></i><i class="ball" id="kill-ball" style="top:4%"></i></div>' +
+      '<button class="btn" data-act="killTap">Kill shot</button><button class="linkbtn ov-cancel" data-act="killSkip">Let it play out</button>');
+    (function frame() {
+      var K = PLAN && PLAN.kill, el = document.getElementById("kill-ball");
+      if (!K || K.done || !el) return;
+      var t = (performance.now() - K.t0) / KILL_MS;
+      if (t >= 1) { killResult(1.02); return; }
+      el.style.top = (4 + Math.max(0, killY(Math.max(0, t))) * 92) + "%";
+      K.raf = requestAnimationFrame(frame);
+    })();
+  }
+  function killResult(y) {
+    var K = PLAN.kill; if (!K || K.done) return;
+    K.done = true; if (K.raf) cancelAnimationFrame(K.raf);
+    var hit = y >= K.lo && y <= K.hi, m = PLAN.m, saving = K.saving;
+    if (hit) { PLAN.ks.hit++; if (saving) PLAN.ks.saves++; } else PLAN.ks.miss++;
+    msForce(m, hit);
+    var head = hit ? (saving ? "Saved!" : "Kill shot! Match won.") : y < K.lo ? "Too early, left it up" : "Too late, into the floor";
+    var sub = hit ? (saving ? "You win the rally and the serve back." : "Unreturnable. That's the match.")
+      : saving ? "They take the point and the match." : "They win the rally and the serve.";
+    var pos = Math.min(y, 1);
+    openOv('<div class="ov-kicker">' + esc(PLAN.mu.label) + '</div><h2 id="ov-title">' + head + '</h2><p class="muted">' + sub + "</p>" +
+      '<div class="killwall"><i class="band" style="top:' + (K.lo * 100) + "%;height:" + ((K.hi - K.lo) * 100) + '%"></i><i class="floor"></i><i class="ball" style="top:' + (4 + pos * 92) + '%"></i></div>' +
+      '<button class="btn" data-act="killGo">' + (m.done ? "See the result" : "Play on") + "</button>");
+  }
   function toYou(g) { return { you: g.a, opp: g.b, seq: g.seq.slice() }; }
   /* Plays on until the next key moment (shown live, then paused) or the end of the match */
   function advancePlan() {
@@ -2373,7 +2445,7 @@ if (typeof module !== "undefined") {
     var mm = document.getElementById("match"); if (mm && mm.scrollIntoView) mm.scrollIntoView({ block: "nearest" });
   }
   function finishPlan() {
-    var P = PLAN, info = { tk: P.tk, first: P.first, edge: P.edge, to: P.to || "", quiz: P.quiz || "", serve: P.serve || "" };
+    var P = PLAN, info = { tk: P.tk, first: P.first, edge: P.edge, to: P.to || "", quiz: P.quiz || "", serve: P.serve || "", ks: P.ks || null };
     FORCED = msResult(P.m); G.resumeAt = P.at || null; PLAN = null;
     try { P.cont(); } finally { FORCED = null; G.resumeAt = null; }
     if (G.last && !G.last.partial) G.last.plan = info;
@@ -2383,6 +2455,7 @@ if (typeof module !== "undefined") {
     var extra = pl.tk !== pl.first ? " Timeout: switched to " + tacticOf(pl.tk).t + "." : pl.to ? " Timeout: " + pl.to + "." : "";
     if (pl.quiz === "right") extra += " Question: right, edge earned."; else if (pl.quiz === "wrong") extra += " Question: wrong.";
     if (pl.serve) extra += " Tiebreak serve: " + pl.serve + ".";
+    if (pl.ks && (pl.ks.hit + pl.ks.miss)) extra += " Kill shots: " + pl.ks.hit + " of " + (pl.ks.hit + pl.ks.miss) + (pl.ks.saves ? ", " + pl.ks.saves + " match point" + (pl.ks.saves > 1 ? "s" : "") + " saved" : "") + ".";
     return '<p class="small planline">Game plan: <b>' + esc(t.t) + "</b>, " + v + "." + esc(extra) + "</p>";
   }
 
@@ -2750,6 +2823,14 @@ if (typeof module !== "undefined") {
     if (PLAN.key === "tb" && !PLAN.served) { openServe(); return; }
     closeOv(); advancePlan();
   };
+  acts.killTap = function () {
+    var K = PLAN && PLAN.kill; if (!K || K.done) return;
+    var t = (performance.now() - K.t0) / KILL_MS;
+    if (t < 0) return; /* ball not dropping yet */
+    killResult(killY(Math.min(1.02, t)));
+  };
+  acts.killSkip = function () { if (!PLAN || !PLAN.kill || PLAN.kill.done) return; PLAN.kill.done = true; if (PLAN.kill.raf) cancelAnimationFrame(PLAN.kill.raf); msPoint(PLAN.m); closeOv(); advancePlan(); };
+  acts.killGo = function () { if (!PLAN) return; closeOv(); advancePlan(); };
   acts.quizPick = function (b) { if (PLAN && PLAN.q && !PLAN.quiz) quizResult(Number(b.getAttribute("data-i"))); };
   acts.quizSkip = function () { if (!PLAN) return; PLAN.quiz = "skipped"; closeOv(); advancePlan(); };
   acts.quizGo = function () { if (!PLAN) return; closeOv(); advancePlan(); };
