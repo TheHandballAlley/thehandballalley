@@ -1376,9 +1376,15 @@ if (typeof module !== "undefined") {
       h += '<div class="panel"><ul class="rules">' +
         '<li><span class="tag">1</span><span>Draw a player at random. Play a league, then the knockout championship.</span></li>' +
         '<li><span class="tag">2</span><span>Draw a doubles partner and do it all again as a pair.</span></li>' +
-        '<li><span class="tag">3</span><span>A match is two games to 15, with a tiebreak to 11. Only the server scores.</span></li>' +
-        '<li><span class="tag">\u2605</span><span>Before each match, read the matchup and pick a game plan. Fall well behind or reach a tiebreak and you get one timeout to change things.</span></li>' +
-        '<li><span class="tag">4</span><span>Win every match for a perfect season. Try the weekly challenge or build a player in Career.</span></li></ul></div>';
+        '<li><span class="tag">3</span><span>A match is two games to 15. At one game each, a tiebreak to 11 decides it. Only the server scores.</span></li>' +
+        '<li><span class="tag">4</span><span>Before each match, read the matchup and pick a game plan. If you fall well behind late in a game, or reach a tiebreak, you get one timeout per match to change things.</span></li>' +
+        '<li><span class="tag">5</span><span>Win every match for a perfect season.</span></li></ul>' +
+        '<h3 class="sub">Other ways to play</h3><ul class="rules">' +
+        '<li><span class="tag">\ud83d\udd25</span><span>Daily draw: one match a day. Everyone gets the same two players. Win on back-to-back days to build a streak.</span></li>' +
+        '<li><span class="tag">\ud83c\udfc6</span><span>Weekly challenge: the same draw for everyone all week. Play as often as you like. Your best result goes on the online table.</span></li>' +
+        '<li><span class="tag">\ud83d\uddfa\ufe0f</span><span>County Championship: pick a county and win a 32-county knockout. Each tie is two singles and a doubles.</span></li>' +
+        '<li><span class="tag">\u2b50</span><span>Legends Only: draw a retired great and take on the rest in a knockout or a league.</span></li>' +
+        '<li><span class="tag">\ud83d\udcc8</span><span>Career: build your own player, train before every match, and climb from Junior B to Senior.</span></li></ul></div>';
     }
     if (G.homeMsg) h += '<div class="banner good">' + esc(G.homeMsg) + "</div>";
     h += '<div class="sec">Today</div>' +
@@ -1432,8 +1438,8 @@ if (typeof module !== "undefined") {
       '<ul class="rules">' +
       '<li><span class="tag">1</span><span>Draw a singles player at random. Play the league, then the knockout championship.</span></li>' +
       '<li><span class="tag">2</span><span>Draw a doubles partner at random. Do it all again as a pair.</span></li>' +
-      '<li><span class="tag">3</span><span>A match is two games to 15, with a tiebreak to 11. Only the server scores.</span></li>' +
-        '<li><span class="tag">\u2605</span><span>Before each match, read the matchup and pick a game plan. Fall well behind or reach a tiebreak and you get one timeout to change things.</span></li>' +
+      '<li><span class="tag">3</span><span>A match is two games to 15. At one game each, a tiebreak to 11 decides it. Only the server scores.</span></li>' +
+      '<li><span class="tag">4</span><span>Before each match, read the matchup and pick a game plan. If you fall well behind late in a game, or reach a tiebreak, you get one timeout per match to change things.</span></li>' +
       '<li><span class="tag">' + T + "</span><span>Win all of them for a perfect " + T + "\u20130 season.</span></li></ul>" +
       '<button class="btn" data-act="goDraw1">Draw your player</button></div>';
   }
@@ -1516,15 +1522,15 @@ if (typeof module !== "undefined") {
         '<div class="stat"><span>Longest unbeaten run</span><b>' + wr.run + "</b></div>" +
         (wr.rank ? '<div class="stat"><span>Rank when you posted it</span><b>' + ordinal(wr.rank) + "</b></div>" : "") +
         '<div class="stat"><span>Attempts</span><b>' + (wr.tries || 1) + "</b></div>" +
-        '<p class="small muted">Play as often as you like. Only your best result counts on the table.</p>' +
+        '<p class="small muted">Play as often as you like. A better result replaces this one on the table. A worse one changes nothing.</p>' +
         '<button class="btn" data-act="startWeekly">' + (inProg ? "Resume your run" : "Play again") + "</button>" +
         '<button class="btn ghost" data-act="openTables">See the tables</button></div>';
     } else {
       h += '<div class="panel"><ul class="rules">' +
         '<li><span class="tag">1</span><span>Everyone gets the same singles player and doubles partner this week.</span></li>' +
-        '<li><span class="tag">2</span><span>Play 8-player singles and doubles leagues, then the championships. That is up to 18 matches.</span></li>' +
-        '<li><span class="tag">3</span><span>Play as often as you like. Your best result of the week goes on the table. If you close the page, your run is saved.</span></li>' +
-        '<li><span class="tag">4</span><span>Two tables: most wins, and longest unbeaten run (wins in a row from your first match).</span></li></ul>' +
+        '<li><span class="tag">2</span><span>Play an 8-player singles league, then an 8-pair doubles league. The top 4 in each go on to the semi-finals. That is up to 18 matches.</span></li>' +
+        '<li><span class="tag">3</span><span>Play as often as you like. Only your best result of the week counts: most wins, then longest unbeaten run. If you close the page mid-run, you can carry on later.</span></li>' +
+        '<li><span class="tag">4</span><span>Sort the table by most wins or by longest unbeaten run (wins in a row from your first match). It resets every Monday.</span></li></ul>' +
         (G.profile ? '<div class="stat"><span class="muted">Playing as</span><b>' + esc(G.profile.nick) + '</b></div>' : "") +
         '<button class="btn" data-act="startWeekly">' + (inProg ? "Resume this week's run" : "Start this week's challenge") + "</button>" +
         '<button class="btn ghost" data-act="openTables">See the tables</button></div>';
@@ -1651,7 +1657,7 @@ if (typeof module !== "undefined") {
     }).join("");
     var pick = G.randomPick;
     return header() +
-      '<div><h2>Start a career</h2><p class="muted">Begin in Junior B and work up to Senior. You can train one skill before every match.</p></div>' +
+      '<div><h2>Start a career</h2><p class="muted">Build a player, start in Junior B and work up to Senior. Before every match you can train one skill or do a shot practice that trains two.</p></div>' +
       '<div class="panel"><h3>Create your player</h3><div class="field"><label for="player-name">Player name</label><input id="player-name" type="text" maxlength="18" autocomplete="off" autocapitalize="words" spellcheck="false" value="' + esc(cr.name) + '" placeholder="Your name or a made-up one"></div>' +
       '<div class="stat"><span class="muted">Everyone starts on 40. Spend your points.</span><b style="white-space:nowrap">' + left + " left</b></div>" + rows +
       '<button class="btn" data-act="startCreated"' + (nameOk && left === 0 ? "" : " disabled") + ">Start career</button>" +
@@ -1829,7 +1835,7 @@ if (typeof module !== "undefined") {
     var opts = COUNTIES.map(function (c) { return '<option value="' + c + '"' + ((G.pickCounty || "Antrim") === c ? " selected" : "") + ">" + c + "</option>"; }).join("");
     h += '<div class="panel"><ul class="rules">' +
       '<li><span class="tag">1</span><span>All 32 counties are in the draw. You take one county and go for the title.</span></li>' +
-      '<li><span class="tag">2</span><span>Each tie is three matches: two singles and a doubles. All three are played. Most wins takes the tie, and total points are tallied.</span></li>' +
+      '<li><span class="tag">2</span><span>Each tie is three matches: two singles and a doubles. All three are played, and the county that wins two or more takes the tie.</span></li>' +
       '<li><span class="tag">3</span><span>Five rounds to win it: round of 32, round of 16, quarter-final, semi-final and final.</span></li></ul>' +
       '<div class="field"><label for="county-select">Pick your county</label><select id="county-select" class="select">' + opts + '</select></div>' +
       '<button class="btn big" data-act="pickCountyGo">Play as this county</button>' +
