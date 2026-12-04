@@ -2301,7 +2301,7 @@ if (typeof module !== "undefined") {
     var S = G.shot, best = store.get(KEY.shotBest) || 0, live = S && !S.over;
     var h = header() + '<div><h2>Shot Maker</h2><p class="muted">Real rallies on a four-wall court. You aim every shot. Five opponents, each a game to ' + SHOT_TO + ".</p></div>";
     h += '<div class="panel"><ul class="rules">' +
-      '<li><span class="tag">1</span><span>When the ball comes to you, the view zooms in. Draw a line to where you want to hit: the front wall, a side wall first, or the roof first. You have a 2-second shot clock, so be quick.</span></li>' +
+      '<li><span class="tag">1</span><span>When the ball comes to you, the view zooms in. Draw a line to where you want to hit: the front wall, a side wall first, or the roof first. You have a 2-second shot clock, so be quick. Every few points on your serve you get a corner kill chance: 5 seconds to hit a target in the corner and win the point.</span></li>' +
       '<li><span class="tag">2</span><span>Your opponent tries to return it. If they do, the rally goes on and you aim again.</span></li>' +
       '<li><span class="tag">3</span><span>Low shots are hard to return but risky: draw onto the floor and the ball skips. A low pinch off the side wall is even harder to reach. A roof shot is safe and pushes them deep. Aim away from your opponent and at their weaker hand.</span></li>' +
       '<li><span class="tag">4</span><span>Only the server scores. Win the rally on their serve and the serve is yours. First to ' + SHOT_TO + " wins.</span></li>" +
@@ -2351,7 +2351,7 @@ if (typeof module !== "undefined") {
     var S = G.shot, W = cv.clientWidth || 360, H = Math.round(W * 1.12), dpr = window.devicePixelRatio || 1;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
     var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    SM = { cv: cv, x: ctx, W: W, H: H, f: 0.9 * W, cx: W / 2, hor: 0.4 * W, f0: 0.9 * W, hor0: 0.4 * W, f1: 1.55 * W, hor1: 0.42 * H + 0.062 * W, q: [], phase: "wait", path: null, hard: false,
+    SM = { cv: cv, x: ctx, W: W, H: H, f: 0.9 * W, cx: W / 2, hor: 0.4 * W, f0: 0.9 * W, hor0: 0.4 * W, f1: 1.55 * W, hor1: 0.42 * H + 0.062 * W, cx0: W / 2, kc: 3 + Math.floor(Math.random() * 2), q: [], phase: "wait", path: null, hard: false,
       you: { x: 2, z: 29, sw: 0 }, opp: { x: -2, z: 18, sw: 0 }, ball: null, run: false };
     smStartRally();
   }
@@ -2376,7 +2376,10 @@ if (typeof module !== "undefined") {
     if (h.type === "side") return { x: clamp(h.x - d[0] * t, -9.7, 9.7), y: h.y + d[1] * t * 0.6 };
     return { x: clamp(h.x + d[0] * t, -9.5, 9.5), y: clamp(20 - d[1] * t, 9, 19.5) };
   }
-  function camTo(zoom, ms) { SM.cam = { f0: SM.f, h0: SM.hor, f1: zoom ? SM.f1 : SM.f0, h1: zoom ? SM.hor1 : SM.hor0, t0: performance.now(), dur: SPEED(ms) }; smKick(); }
+  function camView(f, hor, cx, ms) { SM.cam = { f0: SM.f, h0: SM.hor, c0: SM.cx, f1: f, h1: hor, c1: cx, t0: performance.now(), dur: SPEED(ms) }; smKick(); }
+  function camTo(zoom, ms) { camView(zoom ? SM.f1 : SM.f0, zoom ? SM.hor1 : SM.hor0, SM.cx0, ms); }
+  /* Right in on a spot on the front wall: it ends up in the middle of the view */
+  function camOn(tx, ty, ms) { var f = 2.6 * SM.W; camView(f, 0.5 * SM.H + f * (ty - CAMY) / CAMZ, SM.W / 2 - f * tx / CAMZ, ms); }
   function poly(pts, fill) { var x = SM.x; x.beginPath(); pts.forEach(function (p, i) { var q = P(p[0], p[1], p[2]); if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.closePath(); x.fillStyle = fill; x.fill(); }
   function line3(a, b, col, w, dash) { var x = SM.x, p = P(a[0], a[1], a[2]), q = P(b[0], b[1], b[2]); x.save(); x.strokeStyle = col; x.lineWidth = w; if (dash) x.setLineDash(dash); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); x.restore(); }
   function smDraw() {
@@ -2398,6 +2401,11 @@ if (typeof module !== "undefined") {
     x.fillStyle = "#253a2e"; x.textAlign = "center"; x.font = "700 " + Math.round(1.25 * c[2]) + 'px "Barlow Condensed","Arial Narrow",sans-serif';
     var t = P(0, 8.2, 0); x.fillText("THE HANDBALL ALLEY", t[0], t[1]);
     ["rgba(0,0,0,0.10)"].forEach(function (col) { line3([-10, 0, 0], [-10, 20, 0], col, 1.5); line3([10, 0, 0], [10, 20, 0], col, 1.5); line3([-10, 20, 0], [10, 20, 0], col, 1.5); line3([-10, 0, 0], [10, 0, 0], "rgba(0,0,0,0.18)", 1.5); });
+    if (SM.ck) {
+      var kc = P(SM.ck.x, SM.ck.y, 0), kr = SM.ck.r * kc[2];
+      [[1, "#cc4d3b"], [0.66, "#f7f6f2"], [0.33, "#cc4d3b"]].forEach(function (ring) { x.fillStyle = ring[1]; x.beginPath(); x.arc(kc[0], kc[1], kr * ring[0], 0, 7); x.fill(); });
+      x.strokeStyle = "rgba(19,38,27,0.5)"; x.lineWidth = 2; x.beginPath(); x.arc(kc[0], kc[1], kr, 0, 7); x.stroke();
+    }
     if (SM.target) { var tg = P(SM.target.x, Math.max(0, SM.target.y), SM.target.z || 0); x.strokeStyle = SM.target.type === "floor" ? "#7a1f14" : "#cc4d3b"; x.lineWidth = 3; x.beginPath(); x.arc(tg[0], tg[1], Math.max(6, 0.9 * tg[2]), 0, 7); x.stroke();
       if (SM.target.type !== "front") { x.fillStyle = "#13261b"; x.font = '700 13px Barlow,Arial,sans-serif'; x.textAlign = "center"; x.fillText({ side: "SIDE WALL", roof: "ROOF", floor: "FLOOR" }[SM.target.type], clamp(tg[0], 44, W - 44), Math.max(46, tg[1] - Math.max(10, tg[2]) - 4)); } }
     /* people and ball, furthest first */
@@ -2405,11 +2413,11 @@ if (typeof module !== "undefined") {
     if (SM.ball) items.push({ z: SM.ball.z, d: drawBall });
     items.sort(function (a, b) { return a.z - b.z; }).forEach(function (it) { it.d(); });
     if (SM.phase === "aim" && SM.clock) {
-      var left = Math.max(0, 1 - (performance.now() - SM.clock) / SHOT_CLOCK);
+      var left = Math.max(0, 1 - (performance.now() - SM.clock) / SM.clen);
       x.fillStyle = "rgba(10,18,13,0.55)"; x.fillRect(0, 0, W, 30);
       x.fillStyle = left > 0.5 ? "#5fd08f" : left > 0.25 ? "#ffd27a" : "#e2604a"; x.fillRect(0, 0, W * left, 6);
       x.fillStyle = "#f0eee4"; x.textAlign = "center"; x.font = '700 15px Barlow,Arial,sans-serif';
-      x.fillText("SHOT CLOCK " + (left * SHOT_CLOCK / 1000).toFixed(1), W / 2, 22);
+      x.fillText((SM.ck ? "CORNER KILL \u00b7 " : "SHOT CLOCK ") + (left * SM.clen / 1000).toFixed(1), W / 2, 22);
     }
     if (SM.path && SM.target && SM.ball) {
       var bp = P(SM.ball.x, SM.ball.y, SM.ball.z), tp = P(SM.target.x, Math.max(0, SM.target.y), SM.target.z || 0);
@@ -2444,10 +2452,10 @@ if (typeof module !== "undefined") {
     if (!SM || !document.body.contains(SM.cv)) { SM = SM && !document.body.contains(SM.cv) ? null : SM; return; }
     var now = performance.now(), st = SM.q[0];
     if (SM.cam) { var ct = Math.min(1, (now - SM.cam.t0) / SM.cam.dur), ce = ct < 0.5 ? 2 * ct * ct : 1 - Math.pow(-2 * ct + 2, 2) / 2;
-      SM.f = SM.cam.f0 + (SM.cam.f1 - SM.cam.f0) * ce; SM.hor = SM.cam.h0 + (SM.cam.h1 - SM.cam.h0) * ce; if (ct >= 1) SM.cam = null; }
-    if (SM.phase === "aim" && SM.clock && now - SM.clock >= SHOT_CLOCK) {
-      if (SM.drag && SM.last) { SM.drag = false; smShoot(SM.last[0], SM.last[1]); }
-      else { SM.phase = "fly"; SM.path = null; SM.target = null; camTo(false, 300); msg("Too slow. The shot clock ran out."); smRallyEnd(false, "Shot clock"); }
+      SM.f = SM.cam.f0 + (SM.cam.f1 - SM.cam.f0) * ce; SM.hor = SM.cam.h0 + (SM.cam.h1 - SM.cam.h0) * ce; SM.cx = SM.cam.c0 + (SM.cam.c1 - SM.cam.c0) * ce; if (ct >= 1) SM.cam = null; }
+    if (SM.phase === "aim" && SM.clock && now - SM.clock >= SM.clen) {
+      if (SM.drag && SM.last) { SM.drag = false; smRelease(SM.last[0], SM.last[1]); }
+      else { SM.phase = "fly"; SM.path = null; SM.target = null; SM.ck = null; camTo(false, 300); msg("Too slow. The shot clock ran out."); smRallyEnd(false, "Shot clock"); }
     }
     if (st) {
       if (!st.t0) st.t0 = now;
@@ -2489,10 +2497,38 @@ if (typeof module !== "undefined") {
     if (g.srv === 0) { SM.you.x = 1; SM.you.z = 17.5; SM.opp.x = -2; SM.opp.z = 31; SM.ball = { x: 1.9, y: 3.2, z: 17.5 }; smAim("Your serve. Draw a line to the front wall."); }
     else { SM.opp.x = -1; SM.opp.z = 17.5; SM.you.x = 2; SM.you.z = 31; SM.ball = { x: -0.1, y: 3.2, z: 17.5 }; msg("Their serve."); smDraw(); pause(700, smAiServe); }
   }
-  var SHOT_CLOCK = 2000;
+  var SHOT_CLOCK = 2000, KILL_CLOCK = 5000, KILL_R = 1.3;
   function smAim(text) {
-    SM.phase = "zoom"; SM.clock = 0; msg(text); camTo(true, 320);
-    pause(330, function () { SM.phase = "aim"; SM.clock = performance.now(); });
+    SM.phase = "zoom"; SM.clock = 0; SM.ck = null;
+    if (SM.kc <= 0 && G.shot.game.srv === 0) {
+      /* corner kill chance: only on your serve, so hitting it wins the point */
+      var side = SM.opp.x > 0 ? -1 : 1;
+      SM.ck = { x: 8.6 * side, y: 1.0, r: KILL_R }; SM.kc = 3 + Math.floor(Math.random() * 2);
+      msg("Corner kill chance! Hit the target to win the point."); flash("Corner kill", "Hit the target \u00b7 5 seconds", true);
+      camOn(SM.ck.x * 0.75, 3.5, 520);
+      pause(540, function () { SM.phase = "aim"; SM.clen = KILL_CLOCK; SM.clock = performance.now(); });
+      return;
+    }
+    msg(text); camTo(true, 320);
+    pause(330, function () { SM.phase = "aim"; SM.clen = SHOT_CLOCK; SM.clock = performance.now(); });
+  }
+  /* Releasing the line: on a corner kill chance, inside the target wins the point; anything else is a normal shot */
+  function smRelease(sx, sy) {
+    var K = SM.ck;
+    if (!K) { smShoot(sx, sy); return; }
+    var h = aimAt(sx, sy);
+    SM.ck = null;
+    if (h.type === "front" && Math.hypot(h.x - K.x, h.y - K.y) <= K.r) {
+      SM.phase = "fly"; SM.path = null; SM.clock = 0; SM.target = null; camTo(false, 450); swing(SM.you);
+      var from = hand(SM.you), wall = [h.x, Math.max(0.3, h.y), 0];
+      fly(from, wall, 420, 0, null, function () {
+        fly(wall, [h.x * 0.95, 0.2, 6], 380, 0.3, [{ p: SM.opp, x: SM.opp.x + (h.x - SM.opp.x) * 0.5, z: SM.opp.z - 3 }], function () {
+          fly([h.x * 0.95, 0.2, 6], [h.x * 0.9, 0, 44], 450, 0.1, null, function () { msg("Right in the corner. Unreturnable."); smRallyEnd(true, "Corner kill"); });
+        });
+      });
+      return;
+    }
+    smShoot(sx, sy);
   }
   function smAiServe() {
     var S = G.shot, opp = S.opps[S.idx], you = S.you, ace = shotAce(opp, you), tx = (Math.random() * 2 - 1) * 7, ty = 6 + Math.random() * 6;
@@ -2562,7 +2598,7 @@ if (typeof module !== "undefined") {
   }
   function smRallyEnd(youWon, label) {
     var S = G.shot, g = S.game, opp = S.opps[S.idx];
-    SM.phase = "wait";
+    SM.phase = "wait"; SM.kc--; SM.ck = null;
     var scored = false;
     if (youWon) { if (g.srv === 0) { g.a++; scored = true; } else g.srv = 0; }
     else { if (g.srv === 1) { g.b++; scored = true; } else g.srv = 1; }
@@ -2596,7 +2632,7 @@ if (typeof module !== "undefined") {
     });
     document.addEventListener("pointerup", function (e) {
       if (!SM || !SM.drag) return;
-      SM.drag = false; if (SM.phase !== "aim") return; var p = pt(e); smShoot(p[0], p[1]);
+      SM.drag = false; if (SM.phase !== "aim") return; var p = pt(e); smRelease(p[0], p[1]);
     });
     document.addEventListener("pointercancel", function () { if (SM) { SM.drag = false; SM.path = null; } });
   })();
