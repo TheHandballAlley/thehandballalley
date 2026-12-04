@@ -561,7 +561,7 @@ function makeQuestion(mode, faces, seen) {
   return tries[0];
 }
 /* Serve timing: how close the tap was to the middle of the bar (0 = dead centre, 1 = the edge) */
-function serveEdge(off) { return off <= 0.08 ? 3 : off <= 0.2 ? 1.5 : off <= 0.35 ? 0.5 : -1; }
+function serveEdge(off) { return off <= 0.08 ? 8 : off <= 0.2 ? 4 : off <= 0.35 ? 1.5 : -3; }
 
 /* A result the user has already played out, handed to the engine in place of a fresh playMatch */
 var FORCED = null;
@@ -2352,9 +2352,9 @@ if (typeof module !== "undefined") {
     PLAN.srvPos = null;
     var off = Math.abs(pos - 0.5) / 0.5, e = serveEdge(off), m = PLAN.m;
     m.sq = e;
-    var head = e >= 3 ? "Perfect serve" : e >= 1.5 ? "Good serve" : e > 0 ? "Decent serve" : "Mishit";
+    var head = e >= 8 ? "Perfect serve" : e >= 4 ? "Good serve" : e > 0 ? "Decent serve" : "Mishit";
     PLAN.serve = head.toLowerCase();
-    var sub = e >= 3 ? "A big edge on every point you serve in the tiebreak." : e >= 1.5 ? "A solid edge on your serves." : e > 0 ? "A small edge on your serves." : "Your serves will be a bit weaker this tiebreak.";
+    var sub = e >= 8 ? "A big edge on every point you serve in the tiebreak." : e >= 4 ? "A solid edge on your serves." : e > 0 ? "A small edge on your serves." : "Your serves will be a bit weaker this tiebreak.";
     openOv('<div class="ov-kicker">Tiebreak \u00b7 ' + esc(PLAN.mu.label) + '</div><h2 id="ov-title">' + head + "</h2><p class=\"muted\">" + sub + "</p>" +
       '<div class="srvbar"><i class="z1"></i><i class="z2"></i><i class="z3"></i><i class="mk" style="left:' + (pos * 100) + '%"></i></div>' +
       '<button class="btn" data-act="serveGo">Play the tiebreak</button>');
