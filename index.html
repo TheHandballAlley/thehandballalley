@@ -2352,7 +2352,7 @@ if (typeof module !== "undefined") {
     cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
     var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     SM = { cv: cv, x: ctx, W: W, H: H, f: 0.9 * W, cx: W / 2, hor: 0.4 * W, f0: 0.9 * W, hor0: 0.4 * W, f1: 1.55 * W, hor1: 0.42 * H + 0.062 * W, cx0: W / 2, kc: 3 + Math.floor(Math.random() * 2), q: [], phase: "wait", path: null, hard: false,
-      you: { x: 2, z: 29, sw: 0 }, opp: { x: -2, z: 18, sw: 0 }, ball: null, run: false };
+      you: { x: 2, z: 29, sw: 0 }, opp: { x: -2, z: 18, sw: 0 }, ball: null, run: false, kits: smKits(S.you, S.opps[S.idx]), fx: [], trail: [] };
     smStartRally();
   }
   function P(x, y, z) { var d = CAMZ - z; return [SM.cx + SM.f * x / d, SM.hor - SM.f * (y - CAMY) / d, SM.f / d]; }
@@ -2409,7 +2409,8 @@ if (typeof module !== "undefined") {
     if (SM.target) { var tg = P(SM.target.x, Math.max(0, SM.target.y), SM.target.z || 0); x.strokeStyle = SM.target.type === "floor" ? "#7a1f14" : "#cc4d3b"; x.lineWidth = 3; x.beginPath(); x.arc(tg[0], tg[1], Math.max(6, 0.9 * tg[2]), 0, 7); x.stroke();
       if (SM.target.type !== "front") { x.fillStyle = "#13261b"; x.font = '700 13px Barlow,Arial,sans-serif'; x.textAlign = "center"; x.fillText({ side: "SIDE WALL", roof: "ROOF", floor: "FLOOR" }[SM.target.type], clamp(tg[0], 44, W - 44), Math.max(46, tg[1] - Math.max(10, tg[2]) - 4)); } }
     /* people and ball, furthest first */
-    var items = [{ z: SM.opp.z, d: function () { figure(SM.opp, "#1f4d33", "#13261b"); } }, { z: SM.you.z, d: function () { figure(SM.you, "#d9503a", "#1d1d1d"); } }];
+    drawFx();
+    var items = [{ z: SM.opp.z, d: function () { figure(SM.opp, SM.kits.opp); } }, { z: SM.you.z, d: function () { figure(SM.you, SM.kits.you); } }];
     if (SM.ball) items.push({ z: SM.ball.z, d: drawBall });
     items.sort(function (a, b) { return a.z - b.z; }).forEach(function (it) { it.d(); });
     if (SM.phase === "aim" && SM.clock) {
@@ -2429,22 +2430,129 @@ if (typeof module !== "undefined") {
       x.strokeStyle = "#ffffff"; x.lineWidth = 4; x.stroke(); x.restore();
     }
   }
-  function figure(p, top, bottom) {
-    var x = SM.x, f = P(p.x, 0, p.z), s = f[2], hd = P(p.x, 5.4, p.z), sh = P(p.x, 4.6, p.z), hip = P(p.x, 2.8, p.z);
-    x.fillStyle = "rgba(0,0,0,0.22)"; x.beginPath(); x.ellipse(f[0], f[1], 1.1 * s, 0.35 * s, 0, 0, 7); x.fill();
-    x.strokeStyle = "#e8c9a8"; x.lineCap = "round"; x.lineWidth = 0.42 * s;
-    x.beginPath(); x.moveTo(f[0] - 0.45 * s, f[1]); x.lineTo(hip[0] - 0.25 * s, hip[1]); x.moveTo(f[0] + 0.45 * s, f[1]); x.lineTo(hip[0] + 0.25 * s, hip[1]); x.stroke();
-    x.fillStyle = bottom; x.fillRect(hip[0] - 0.62 * s, hip[1] - 0.2 * s, 1.24 * s, 0.9 * s);
-    x.fillStyle = top; x.beginPath(); x.roundRect ? x.roundRect(sh[0] - 0.7 * s, sh[1], 1.4 * s, hip[1] - sh[1], 0.3 * s) : x.rect(sh[0] - 0.7 * s, sh[1], 1.4 * s, hip[1] - sh[1]); x.fill();
-    var a = p.sw ? P(p.x + 1.2, 6.4, p.z) : P(p.x + 0.95, 3.3, p.z);
-    x.strokeStyle = "#e8c9a8"; x.lineWidth = 0.32 * s; x.beginPath(); x.moveTo(sh[0] + 0.55 * s, sh[1] + 0.25 * s); x.lineTo(a[0], a[1]); x.stroke();
-    x.fillStyle = "#e8c9a8"; x.beginPath(); x.arc(hd[0], hd[1], 0.42 * s, 0, 7); x.fill();
+  /* ---- players: drawn from behind, in their county colours ---- */
+  var KITS = {
+    Antrim: ["#f2b10f", "#ffffff"], Armagh: ["#f47c20", "#ffffff"], Carlow: ["#c8102e", "#00843d"], Cavan: ["#1f4fb0", "#ffffff"],
+    Clare: ["#f2b10f", "#1f4fa0"], Cork: ["#c8102e", "#ffffff"], Derry: ["#d22630", "#ffffff"], Donegal: ["#00843d", "#f6c700"],
+    Down: ["#c8102e", "#1a1a1a"], Dublin: ["#6cace4", "#0b2240"], Fermanagh: ["#00843d", "#ffffff"], Galway: ["#7a1f2b", "#ffffff"],
+    Kerry: ["#00843d", "#f6c700"], Kildare: ["#f4f4f4", "#9a9a9a"], Kilkenny: ["#1a1a1a", "#f2b10f"], Laois: ["#1f4fb0", "#ffffff"],
+    Leitrim: ["#00843d", "#f6c700"], Limerick: ["#00843d", "#ffffff"], Longford: ["#1f4fb0", "#f6c700"], Louth: ["#c8102e", "#ffffff"],
+    Mayo: ["#00843d", "#c8102e"], Meath: ["#00843d", "#f6c700"], Monaghan: ["#f4f4f4", "#1f4fb0"], Offaly: ["#00843d", "#ffffff"],
+    Roscommon: ["#f3e27a", "#1f4fb0"], Sligo: ["#1a1a1a", "#ffffff"], Tipperary: ["#1f4fb0", "#f6c700"], Tyrone: ["#f4f4f4", "#c8102e"],
+    Waterford: ["#f4f4f4", "#1f4fb0"], Westmeath: ["#7a1f2b", "#ffffff"], Wexford: ["#5b2c86", "#f6c700"], Wicklow: ["#1f4fb0", "#f6c700"]
+  };
+  function hexRgb(h) { var n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+  function colDist(a, b) { var x = hexRgb(a), y = hexRgb(b); return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]); }
+  function kitOf(pl, fallback) {
+    var k = KITS[pl.county] || fallback;
+    return { main: k[0], trim: k[1], shorts: colDist(k[1], "#ffffff") < 40 ? "#1d1d1d" : k[1] };
   }
+  /* the opponent changes to an away kit if both shirts would look alike */
+  function smKits(you, opp) {
+    var a = kitOf(you, ["#d9503a", "#ffffff"]), b = kitOf(opp, ["#1f4d33", "#ffffff"]);
+    if (colDist(a.main, b.main) < 110) {
+      b = colDist(b.trim, a.main) > 140 ? { main: b.trim, trim: b.main, shorts: b.shorts } : { main: "#d6d6d6", trim: b.main, shorts: "#2a2a2a" };
+    }
+    var HAIR = ["#2b1d14", "#4a2f1c", "#7a4f28", "#b8925a", "#1a1a1a"];
+    a.hair = HAIR[Math.abs(you.id || 0) % HAIR.length]; b.hair = HAIR[Math.abs((opp.id || 0) * 7 + 3) % HAIR.length];
+    return { you: a, opp: b };
+  }
+  var SKIN = "#e8c4a0", SHOE = "#2a2a2a";
+  function figure(p, kit) {
+    var x = SM.x, now = performance.now(), base = P(p.x, 0, p.z), s = base[2];
+    function at(dx, h) { return [base[0] + dx * s, base[1] - h * s]; }
+    function seg(a, b, w, col) { x.strokeStyle = col; x.lineWidth = w * s; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); }
+    function limb(a, k, b, w1, w2, col) { seg(a, k, w1, col); seg(k, b, w2, col); }
+    x.lineCap = "round"; x.lineJoin = "round";
+    /* running: legs and arms pump with distance covered; standing: ready crouch */
+    var moving = (p.spd || 0) > 0.015, ph = p.ph || 0, lean = clamp((p.vx || 0) * 4, -0.35, 0.35);
+    var l1 = moving ? Math.max(0, Math.sin(ph)) * 0.7 : 0, l2 = moving ? Math.max(0, -Math.sin(ph)) * 0.7 : 0;
+    var crouch = moving ? 0.15 : 0.35, hipH = 2.95 - crouch, shH = 4.75 - crouch, headH = 5.42 - crouch;
+    x.fillStyle = "rgba(0,0,0,0.22)"; x.beginPath(); x.ellipse(base[0], base[1], 1.25 * s, 0.38 * s, 0, 0, 7); x.fill();
+    /* legs: thigh, shin and sock, then shoe */
+    [[-1, l1], [1, l2]].forEach(function (L) {
+      var side = L[0], lift = L[1], hip = at(side * 0.33 + lean * 0.3, hipH), foot = at(side * (moving ? 0.38 : 0.62), lift * 0.55);
+      var knee = at(side * (moving ? 0.42 : 0.62) + lean * 0.15, 1.45 + lift * 0.45 - crouch * 0.5), sock = [foot[0] + (knee[0] - foot[0]) * 0.55, foot[1] + (knee[1] - foot[1]) * 0.55];
+      limb(hip, knee, sock, 0.5, 0.42, SKIN); seg(sock, foot, 0.42, kit.trim === "#ffffff" ? "#f2f2f2" : kit.trim);
+      x.fillStyle = SHOE; x.beginPath(); x.ellipse(foot[0], foot[1] - 0.05 * s, 0.3 * s, 0.17 * s, 0, 0, 7); x.fill();
+    });
+    /* shorts */
+    var hipL = at(-0.66 + lean * 0.3, hipH + 0.2), hipR = at(0.66 + lean * 0.3, hipH + 0.2), legL = at(-0.72 + lean * 0.25, hipH - 0.75), legR = at(0.72 + lean * 0.25, hipH - 0.75);
+    x.fillStyle = kit.shorts; x.beginPath(); x.moveTo(hipL[0], hipL[1]); x.lineTo(hipR[0], hipR[1]); x.lineTo(legR[0], legR[1]); x.lineTo(legL[0], legL[1]); x.closePath(); x.fill();
+    /* arms: the hitting arm sweeps across on a swing, the other balances */
+    var st = p.swT ? (now - p.swT) / SPEED(300) : 2, swingOn = st >= 0 && st <= 1;
+    var shL = at(-0.74 + lean, shH - 0.12), shR = at(0.74 + lean, shH - 0.12), pump = moving ? Math.sin(ph) * 0.35 : 0;
+    var hR, eR;
+    if (swingOn) {
+      var a = -0.9 + st * 2.6; /* radians round the shoulder: from low behind, through the side, across the body */
+      hR = at(0.74 + lean + Math.cos(a) * 1.55, shH - 0.12 + Math.sin(a) * 1.0 - 0.6); eR = [(shR[0] + hR[0]) / 2 + 0.25 * s, (shR[1] + hR[1]) / 2];
+    } else { hR = at(1.05 + lean, 3.35 - crouch + pump); eR = at(1.08 + lean, 3.95 - crouch); }
+    var hL = at(-1.05 + lean, 3.35 - crouch - pump), eL = at(-1.1 + lean, 3.95 - crouch);
+    limb(shL, eL, hL, 0.34, 0.3, SKIN); limb(shR, eR, hR, 0.34, 0.3, SKIN);
+    /* torso: tapered shirt with side trim and collar, short sleeves */
+    var tl = at(-0.8 + lean, shH + 0.1), tr = at(0.8 + lean, shH + 0.1), bl = at(-0.62 + lean * 0.5, hipH + 0.12), br = at(0.62 + lean * 0.5, hipH + 0.12);
+    x.fillStyle = kit.main; x.beginPath(); x.moveTo(tl[0], tl[1]); x.lineTo(tr[0], tr[1]); x.lineTo(br[0], br[1]); x.lineTo(bl[0], bl[1]); x.closePath(); x.fill();
+    seg(tl, bl, 0.14, kit.trim); seg(tr, br, 0.14, kit.trim);
+    [[shL, eL], [shR, eR]].forEach(function (A) { seg(A[0], [A[0][0] + (A[1][0] - A[0][0]) * 0.42, A[0][1] + (A[1][1] - A[0][1]) * 0.42], 0.44, kit.main); });
+    var neck = at(lean, shH + 0.18); x.fillStyle = kit.trim; x.beginPath(); x.ellipse(neck[0], neck[1], 0.3 * s, 0.1 * s, 0, 0, 7); x.fill();
+    x.fillStyle = SKIN; [hL, hR].forEach(function (h) { x.beginPath(); x.arc(h[0], h[1], 0.19 * s, 0, 7); x.fill(); });
+    /* head from behind: ears, then hair */
+    var hd = at(lean * 1.1, headH);
+    x.fillStyle = SKIN; x.beginPath(); x.arc(hd[0] - 0.4 * s, hd[1] + 0.05 * s, 0.1 * s, 0, 7); x.arc(hd[0] + 0.4 * s, hd[1] + 0.05 * s, 0.1 * s, 0, 7); x.fill();
+    x.beginPath(); x.arc(hd[0], hd[1], 0.42 * s, 0, 7); x.fill();
+    x.fillStyle = kit.hair; x.beginPath(); x.arc(hd[0], hd[1] - 0.04 * s, 0.41 * s, Math.PI * 0.92, Math.PI * 2.08); x.fill();
+    x.beginPath(); x.ellipse(hd[0], hd[1] - 0.05 * s, 0.4 * s, 0.32 * s, 0, 0, 7); x.fill();
+  }
+  /* tracks how far each player moved this frame, to drive the running animation */
+  function smTrack(p) {
+    var dx = p.x - (p.lx === undefined ? p.x : p.lx), dz = p.z - (p.lz === undefined ? p.z : p.lz), d = Math.hypot(dx, dz);
+    p.spd = d; p.vx = dx; p.ph = (p.ph || 0) + d * 2.2; p.lx = p.x; p.lz = p.z;
+  }
+
+  /* ---- the ball: trail, squash on impact, a shadow that grows as it nears the floor, and puffs where it hits ---- */
   function drawBall() {
-    var b = SM.ball, x = SM.x, sh = P(b.x, 0, b.z), p = P(b.x, b.y, b.z), r = Math.max(3.5, 0.42 * p[2]);
-    x.fillStyle = "rgba(0,0,0,0.25)"; x.beginPath(); x.ellipse(sh[0], sh[1], r, r * 0.35, 0, 0, 7); x.fill();
-    x.fillStyle = "#1c2b45"; x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fill();
-    x.fillStyle = "rgba(255,255,255,0.45)"; x.beginPath(); x.arc(p[0] - r * 0.3, p[1] - r * 0.3, r * 0.35, 0, 7); x.fill();
+    var b = SM.ball, x = SM.x, now = performance.now(), sh = P(b.x, 0, b.z), p = P(b.x, b.y, b.z), r = Math.max(3.5, 0.42 * p[2]);
+    var near = 1 - Math.min(1, b.y / 12);
+    x.fillStyle = "rgba(0,0,0," + (0.08 + 0.25 * near).toFixed(3) + ")"; x.beginPath(); x.ellipse(sh[0], sh[1], r * (0.6 + 0.6 * near), r * (0.22 + 0.2 * near), 0, 0, 7); x.fill();
+    (SM.trail || []).forEach(function (t, i, arr) {
+      var k = (i + 1) / (arr.length + 1);
+      x.fillStyle = "rgba(28,43,69," + (0.28 * k).toFixed(3) + ")"; x.beginPath(); x.arc(t[0], t[1], t[2] * (0.45 + 0.5 * k), 0, 7); x.fill();
+    });
+    var sq = SM.squash && now - SM.squash < 110 ? 1 - (now - SM.squash) / 110 : 0;
+    x.save(); x.translate(p[0], p[1]); x.scale(1 + 0.45 * sq, 1 - 0.35 * sq);
+    x.fillStyle = "#1c2b45"; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
+    x.fillStyle = "rgba(255,255,255,0.45)"; x.beginPath(); x.arc(-r * 0.3, -r * 0.3, r * 0.35, 0, 7); x.fill();
+    x.restore();
+  }
+  function smTrail() {
+    if (!SM.ball) { SM.trail = []; return; }
+    var p = P(SM.ball.x, SM.ball.y, SM.ball.z), r = Math.max(3.5, 0.42 * p[2]), t = SM.trail || (SM.trail = []), last = t[t.length - 1];
+    if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 1.5) t.push([p[0], p[1], r]);
+    if (t.length > 9) t.shift();
+    if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) <= 1.5 && t.length) t.shift(); /* fades away when the ball is still */
+  }
+  /* a hit on a surface: a ring of dust and a few specks */
+  function impact(pt) {
+    var type = pt[2] <= 0.05 ? "front" : Math.abs(pt[0]) >= 9.9 ? "side" : pt[1] >= 19.9 ? "roof" : pt[1] <= 0.05 ? "floor" : null;
+    if (!type) return;
+    SM.squash = performance.now();
+    var specks = []; for (var i = 0; i < 7; i++) { var a = Math.random() * Math.PI * 2; specks.push([Math.cos(a), Math.sin(a), 0.6 + Math.random() * 0.8]); }
+    (SM.fx || (SM.fx = [])).push({ x: pt[0], y: pt[1], z: pt[2], type: type, t0: performance.now(), specks: specks });
+  }
+  function drawFx() {
+    var x = SM.x, now = performance.now();
+    SM.fx = (SM.fx || []).filter(function (f) { return now - f.t0 < 420; });
+    SM.fx.forEach(function (f) {
+      var t = (now - f.t0) / 420, c = P(f.x, f.y, f.z), s = c[2], a = 1 - t;
+      if (f.type === "floor") {
+        x.fillStyle = "rgba(150,110,60," + (0.35 * a).toFixed(3) + ")"; x.beginPath(); x.ellipse(c[0], c[1], (0.4 + 1.6 * t) * s, (0.12 + 0.45 * t) * s, 0, 0, 7); x.fill();
+        return;
+      }
+      x.strokeStyle = "rgba(60,60,60," + (0.45 * a).toFixed(3) + ")"; x.lineWidth = Math.max(1, 0.12 * s);
+      x.beginPath(); x.ellipse(c[0], c[1], (0.3 + 1.5 * t) * s, (0.3 + 1.5 * t) * s * (f.type === "front" ? 1 : 0.55), 0, 0, 7); x.stroke();
+      x.fillStyle = "rgba(90,90,90," + (0.6 * a).toFixed(3) + ")";
+      f.specks.forEach(function (k) { x.beginPath(); x.arc(c[0] + k[0] * k[2] * 2.2 * t * s, c[1] + k[1] * k[2] * 2.2 * t * s + 1.2 * t * t * s, Math.max(1, 0.08 * s), 0, 7); x.fill(); });
+    });
   }
 
   /* ---- animation: a queue of steps, each with a duration ---- */
@@ -2463,8 +2571,10 @@ if (typeof module !== "undefined") {
       st.step(t);
       if (t >= 1) { SM.q.shift(); if (st.done) st.done(); }
     }
+    if (!SM) return;
+    smTrack(SM.you); smTrack(SM.opp); smTrail();
     smDraw();
-    if (SM && (SM.q.length || SM.phase === "aim" || SM.cam)) requestAnimationFrame(smLoop); else if (SM) SM.run = false;
+    if (SM && (SM.q.length || SM.phase === "aim" || SM.cam || (SM.fx && SM.fx.length) || (SM.trail && SM.trail.length))) requestAnimationFrame(smLoop); else if (SM) SM.run = false;
   }
   function smKick() { if (SM && !SM.run) { SM.run = true; requestAnimationFrame(smLoop); } }
   function SPEED(ms) { return reduce ? ms * 0.5 : ms; }
@@ -2474,11 +2584,11 @@ if (typeof module !== "undefined") {
     SM.q.push({ dur: SPEED(ms), step: function (t) {
       SM.ball = { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t + (arc || 0) * 4 * t * (1 - t), z: a[2] + (b[2] - a[2]) * t };
       start.forEach(function (m) { var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; m.p.x = m.x0 + (m.x1 - m.x0) * e; m.p.z = m.z0 + (m.z1 - m.z0) * e; });
-    }, done: done });
+    }, done: function () { impact(b); if (done) done(); } });
     smKick();
   }
   function pause(ms, done) { SM.q.push({ dur: SPEED(ms), step: function () {}, done: done }); smKick(); }
-  function swing(p) { p.sw = 1; setTimeout(function () { p.sw = 0; }, SPEED(220)); }
+  function swing(p) { p.sw = 1; p.swT = performance.now(); setTimeout(function () { p.sw = 0; }, SPEED(300)); }
   function msg(t) { var el = document.getElementById("smmsg"); if (el) el.textContent = t; }
   function flash(big, small, word) {
     var el = document.getElementById("smflash"); if (!el) return;
