@@ -249,20 +249,37 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .killwall .band { position: absolute; left: 0; right: 0; background: rgba(226, 96, 74, 0.55); border-top: 2px solid #c4452f; border-bottom: 2px solid #c4452f; }
 .killwall .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 10%; background: #253a2e; }
 .killwall .ball { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #13261b; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
-.shotwall { position: relative; height: 340px; border-radius: 12px; background: linear-gradient(180deg, #ece8dc, #d3cdbc); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
-.shotwall .killline { position: absolute; left: 0; right: 0; top: 82%; height: 13%; background: rgba(226, 96, 74, 0.16); border-top: 2px dashed rgba(196, 69, 47, 0.7); }
-.shotwall .killline span { position: absolute; right: 8px; top: 2px; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: #a8392a; }
-.shotwall .weakside { position: absolute; top: 0; bottom: 5%; width: 50%; background: rgba(95, 208, 143, 0.10); }
-.shotwall .weakside span { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: #2f7a52; }
-.shotwall .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 5%; background: #253a2e; }
-.shotwall .opp { position: absolute; bottom: 7%; width: 46px; height: 46px; margin-left: -23px; border-radius: 50%; background: #13261b; color: #f0eee4; display: grid; place-items: center; font-size: 12px; font-weight: 700; transition: left .35s ease; }
-.shotwall .ball, .shotwall .mark { position: absolute; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; }
-.shotwall .ball { background: #cc4d3b; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
-.shotwall .mark { border: 2px solid #cc4d3b; opacity: .5; }
-.shotwall svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .shotmsg { text-align: center; font-weight: 600; min-height: 1.5em; margin: 0; }
-.shotscore { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--f-display); font-size: 34px; font-weight: 700; }
-.shotscore small { font-family: var(--f-body); font-size: 13px; font-weight: 600; color: var(--muted); }
+.smbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+.smbar .sc { font-family: var(--f-display); font-size: 34px; font-weight: 700; display: flex; gap: 8px; }
+.smbar .dash { color: var(--muted); }
+.smside { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.smside.r { justify-content: flex-end; }
+.smn { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.srvdot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); flex: none; }
+.srvdot[hidden] { display: none; }
+.smwrap { position: relative; border-radius: 14px; overflow: hidden; border: 1px solid var(--line); }
+.smwrap canvas { display: block; width: 100%; touch-action: none; cursor: crosshair; }
+.smflash { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; opacity: 0;
+  font-family: var(--f-display); font-size: 96px; font-weight: 700; line-height: 1; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.55), 0 0 2px rgba(0,0,0,.6); }
+.smflash.word { font-size: 52px; }
+.smflash small { display: block; margin-top: 6px; font-family: var(--f-body); font-size: 17px; font-weight: 700; letter-spacing: .04em; }
+.smflash.on { animation: smflash 1.3s ease-out; }
+@keyframes smflash { 0% { opacity: 0; transform: scale(.6); } 14% { opacity: 1; transform: scale(1.08); } 24% { transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; } }
+.vcard { position: relative; border-radius: 18px; overflow: hidden; padding: 22px 20px 20px; text-align: center; border: 2px solid var(--btn);
+  background: radial-gradient(120% 80% at 50% 0%, #2a4a37 0%, #13211a 55%, #0a120d 100%); }
+.vcard.boss { border-color: var(--gold); background: radial-gradient(120% 80% at 50% 0%, #4a3f1f 0%, #1d1a10 55%, #0a120d 100%); }
+.vcard .vk { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.vcard .vt { font-family: var(--f-display); font-size: 64px; font-weight: 700; line-height: .95; text-transform: uppercase; margin: 4px 0 10px; color: var(--ink); }
+.vcard.boss .vt { color: var(--gold); }
+.vcard .vlogo svg { width: 64px; height: 64px; }
+.vcard .vname { font-family: var(--f-display); font-size: 40px; font-weight: 700; line-height: 1.05; margin-top: 8px; }
+.vcard .vsub { color: var(--muted); margin-top: 2px; }
+.vcard .vstats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 18px 0 12px; }
+.vcard .vstats div { background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 10px; padding: 8px 4px; }
+.vcard .vstats b { display: block; font-family: var(--f-display); font-size: 28px; }
+.vcard .vstats span { font-size: 12px; color: var(--muted); }
+.vcard .vvs { font-size: 14px; color: var(--muted); }
 .champ { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--gold); background: var(--gold-soft); font-size: 14px; }
 .champ b { color: var(--gold); }
 .share-img.story { max-width: 200px; }
@@ -571,8 +588,9 @@ function msResult(m) {
   m.games.forEach(function (g) { pf += g.a; pa += g.b; });
   return { games: m.games.map(function (g) { return { a: g.a, b: g.b, seq: g.seq.slice() }; }), winner: m.wa > m.wb ? 0 : 1, wa: m.wa, wb: m.wb, pf: pf, pa: pa };
 }
-/* ---------- Shot Maker: swipe to aim every shot. A run is five opponents, each a game to 7. ---------- */
-var SHOT_TO = 7, SHOT_OPPS = 5, SHOT_FLOOR = 0.95, SHOT_KILL = 0.82;
+/* ---------- Shot Maker: rallies on a four-wall court. You aim each of your shots by drawing a line to the front wall.
+   A run is five opponents, each a game to 7. Court in feet: x across (-10..10), y up (0..20), z back from the front wall (0..40). ---------- */
+var SHOT_TO = 7, SHOT_OPPS = 5;
 function shotLadder(you) {
   var pool = PLAYERS.filter(function (p) { return p.id !== you.id; }), used = {}, out = [];
   var top = pool.slice().sort(function (a, b) { return b.ovr - a.ovr; })[0];
@@ -585,18 +603,30 @@ function shotLadder(you) {
   return out;
 }
 function shotWeak(p) { return p.L <= p.R ? "L" : "R"; }
-/* Where the ball lands (0..1 across and down the front wall) after a little scatter, and whether it wins the rally */
-function shotPlay(you, opp, tx, ty, oppX) {
-  var sd = clamp(0.045 + (88 - you.ovr) * 0.002, 0.03, 0.1);
-  var lx = clamp(tx + gauss() * sd, 0, 1), ly = clamp(ty + gauss() * sd, 0, 1.05);
-  if (ly > SHOT_FLOOR) return { lx: lx, ly: ly, kind: "floor", win: false };
-  var kind = ly >= SHOT_KILL ? "kill" : ly >= 0.62 ? "low" : ly >= 0.3 ? "mid" : "ceiling";
-  var p = { kill: 0.62, low: 0.42, mid: 0.25, ceiling: 0.35 }[kind];
-  p += 0.3 * (Math.abs(lx - oppX) - 0.3);
-  if ((shotWeak(opp) === "L") === (lx < 0.5)) p += 0.08;
-  p -= (opp.ovr - you.ovr) * 0.02;
-  return { lx: lx, ly: ly, kind: kind, win: Math.random() < clamp(p, 0.05, 0.95) };
+/* How high the ball hits the front wall decides the shot */
+function shotKind(y) { return y < 0 ? "skip" : y < 1.5 ? "kill" : y < 4 ? "low" : y < 10 ? "mid" : "high"; }
+/* How far a shot strays from where you aimed (feet): better players are more accurate; a hard ball to hit makes it worse */
+function shotScatter(ovr, hard) { return clamp(1.0 + (88 - ovr) * 0.05 + (hard ? 0.9 : 0), 0.5, 2.6); }
+/* Where the ball comes down after the front wall: it carries on across the court, low shots land short, high ones deep */
+function shotLand(tx, kind, hitX) {
+  var lz = { kill: 7 + Math.random() * 4, low: 13 + Math.random() * 6, mid: 21 + Math.random() * 7, high: 30 + Math.random() * 5 }[kind] || 20;
+  return { x: clamp(tx + (tx - hitX) * 0.6, -8.5, 8.5), z: lz };
 }
+/* Chance the player at pos gets the ball back */
+function shotReturnChance(kind, land, pos, hitter, receiver) {
+  var p = { kill: 0.62, low: 0.8, mid: 0.93, high: 0.95 }[kind];
+  p -= 0.008 * Math.hypot(land.x - pos.x, land.z - pos.z);
+  if ((shotWeak(receiver) === "L") === (land.x < 0)) p -= 0.06;
+  p += (receiver.ovr - hitter.ovr) * 0.008;
+  return clamp(p, 0.03, 0.97);
+}
+/* The opponent's shot back at you: sometimes a winner, sometimes a hard ball that makes your next shot less accurate */
+function shotAi(opp, you, yourKind) {
+  var w = clamp(0.17 + (opp.ovr - you.ovr) * 0.006 + (yourKind === "mid" || yourKind === "high" ? 0.12 : 0), 0.05, 0.45);
+  var winner = Math.random() < w, hard = winner || Math.random() < clamp(0.45 + (opp.ovr - you.ovr) * 0.005, 0.2, 0.7);
+  return { winner: winner, hard: hard, tx: (Math.random() * 2 - 1) * 8, ty: winner ? 0.6 + Math.random() * 0.8 : hard ? 1.5 + Math.random() * 2.5 : 4 + Math.random() * 10 };
+}
+function shotAce(opp, you) { return Math.random() < clamp(0.04 + (opp.ovr - you.ovr) * 0.003, 0.02, 0.12); }
 
 /* ---------- Handball knowledge questions: answer right before a match for a small edge ---------- */
 var QUIZ_EDGE = 1.5;
@@ -1527,7 +1557,7 @@ if (typeof module !== "undefined") {
         '<li><span class="tag">\ud83c\udfc6</span><span>Weekly challenge: the same draw for everyone all week. Play as often as you like. Your best result goes on the online table.</span></li>' +
         '<li><span class="tag">\ud83d\uddfa\ufe0f</span><span>County Championship: pick a county and win a 32-county knockout. Each tie is two singles and a doubles.</span></li>' +
         '<li><span class="tag">\u2b50</span><span>Legends Only: draw a retired great and take on the rest in a knockout or a league.</span></li>' +
-        '<li><span class="tag">\ud83c\udfaf</span><span>Shot Maker: you aim every shot yourself. Swipe or tap where the ball should hit the front wall and beat five opponents in a row.</span></li>' +
+        '<li><span class="tag">\ud83c\udfaf</span><span>Shot Maker: play real rallies on a four-wall court, aiming every shot yourself by drawing a line to the front wall. Beat five opponents in a row.</span></li>' +
         '<li><span class="tag">\ud83d\udcc8</span><span>Career: build your own player, train before every match, and climb from Junior B to Senior.</span></li></ul></div>';
     }
     if (G.homeMsg) h += '<div class="banner good">' + esc(G.homeMsg) + "</div>";
@@ -1536,7 +1566,7 @@ if (typeof module !== "undefined") {
       '<div class="sec">Game modes</div>' +
       rowCard("openWeekly", "\ud83c\udfc6", "Weekly challenge", esc(wkStatus), wr ? '<span class="arrow">\u203a</span>' : '<span class="pill">' + (inProg ? "Resume" : "Play") + "</span>") + champLine() +
       rowCard("openCounty", "\ud83d\uddfa\ufe0f", "County Championship", esc(cStatus), cp && cp.stage === "champ" ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
-      rowCard("openShot", "\ud83c\udfaf", "Shot Maker", esc(G.shot && !G.shot.over ? "Run in progress: opponent " + (G.shot.idx + 1) + " of " + SHOT_OPPS + "." : "Swipe to aim every shot. Beat five opponents."), G.shot && !G.shot.over ? '<span class="pill">Resume</span>' : '<span class="pill">New</span>') +
+      rowCard("openShot", "\ud83c\udfaf", "Shot Maker", esc(G.shot && !G.shot.over ? "Run in progress: opponent " + (G.shot.idx + 1) + " of " + SHOT_OPPS + "." : "Real rallies. You aim every shot. Beat five opponents."), G.shot && !G.shot.over ? '<span class="pill">Resume</span>' : '<span class="pill">New</span>') +
       rowCard("openLegends", "\u2b50", "Legends Only", esc(lgStatus), lgLive ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
       rowCard("openCareer", "\ud83d\udcc8", "Career", esc(carStatus), c ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
       '<div class="sec">Play with mates</div>' +
@@ -2095,7 +2125,7 @@ if (typeof module !== "undefined") {
     if (G.mode === "shot" && G.shot) {
       var S = G.shot, beat = S.results.filter(Boolean).length;
       return { kicker: "SHOT MAKER", big: beat + "/" + SHOT_OPPS, line: beat === SHOT_OPPS ? "Beat all five, the boss included" : "opponents beaten",
-        lines: ["Playing as " + S.you.name, "Every shot aimed by hand"], pips: S.results.map(function (x) { return x ? 1 : 0; }),
+        lines: ["Playing as " + S.you.name, "Every shot aimed by hand, rally by rally"], pips: S.results.map(function (x) { return x ? 1 : 0; }),
         text: "The Handball Alley, Shot Maker: I beat " + beat + " of " + SHOT_OPPS + " opponents with " + S.you.name + ", aiming every shot myself. Can you beat the boss?" };
     }
     if (G.mode === "daily" && G.daily && G.daily.today) {
@@ -2266,96 +2296,266 @@ if (typeof module !== "undefined") {
   /* ---------- Shot Maker ---------- */
   function shotHomeScreen() {
     var S = G.shot, best = store.get(KEY.shotBest) || 0, live = S && !S.over;
-    var h = header() + '<div><h2>Shot Maker</h2><p class="muted">You aim every shot. Five opponents, each a game to ' + SHOT_TO + ".</p></div>";
+    var h = header() + '<div><h2>Shot Maker</h2><p class="muted">Real rallies on a four-wall court. You aim every shot. Five opponents, each a game to ' + SHOT_TO + ".</p></div>";
     h += '<div class="panel"><ul class="rules">' +
-      '<li><span class="tag">1</span><span>Swipe or tap where you want the ball to hit the front wall.</span></li>' +
-      '<li><span class="tag">2</span><span>Low shots near the floor are kill shots and win most rallies. Go too low and it hits the floor first.</span></li>' +
-      '<li><span class="tag">3</span><span>Hit it away from your opponent, and to their weaker hand (shaded green). Higher shots are safer but easier to return.</span></li>' +
-      '<li><span class="tag">4</span><span>Only the server scores. Win the rally when they serve and the serve is yours. First to ' + SHOT_TO + " wins.</span></li>" +
-      '<li><span class="tag">5</span><span>Opponents get tougher. The last one is the best player in the game. Your player\'s rating decides how accurate your shots are.</span></li></ul>' +
+      '<li><span class="tag">1</span><span>When the ball comes to you, draw a line from your player to the spot on the front wall you want to hit.</span></li>' +
+      '<li><span class="tag">2</span><span>Your opponent tries to return it. If they do, the rally goes on and you aim again.</span></li>' +
+      '<li><span class="tag">3</span><span>Low shots are hard to return but risky: draw onto the floor and the ball skips. Aim away from your opponent and at their weaker hand.</span></li>' +
+      '<li><span class="tag">4</span><span>Only the server scores. Win the rally on their serve and the serve is yours. First to ' + SHOT_TO + " wins.</span></li>" +
+      '<li><span class="tag">5</span><span>Opponents get tougher. The last one is the best player in the game. Your player\'s rating decides how accurate you are.</span></li></ul>' +
       '<div class="stat"><span>Best run</span><b>' + best + " of " + SHOT_OPPS + " beaten</b></div>" +
       (live ? '<button class="btn" data-act="shotResume">Resume your run</button><button class="btn ghost" data-act="shotNew">Start a new run</button>'
         : '<button class="btn" data-act="shotNew">Draw a player and start</button>') + "</div>";
     if (live) h += cardHTML(S.you, { reveal: false });
     return h;
   }
+  /* The card shown before each match: who you're playing */
+  function shotCardScreen() {
+    var S = G.shot, o = S.opps[S.idx], boss = S.idx === SHOT_OPPS - 1, weak = shotWeak(o) === "L" ? "Left" : "Right";
+    return header() + '<div class="vcard' + (boss ? " boss" : "") + '">' +
+      '<div class="vk">Match ' + (S.idx + 1) + " of " + SHOT_OPPS + "</div>" +
+      '<div class="vt">' + (boss ? "The boss" : "Next up") + "</div>" +
+      '<div class="vlogo">' + LOGO + "</div>" +
+      '<div class="vname">' + esc(o.name) + "</div>" +
+      '<div class="vsub">' + esc(o.county || "") + (o.era ? " · " + esc(o.era) : "") + "</div>" +
+      '<div class="vstats"><div><b>' + o.ovr + "</b><span>Rating</span></div><div><b>" + weak + "</b><span>Weaker hand</span></div><div><b>" + S.you.ovr + "</b><span>You</span></div></div>" +
+      '<div class="vvs">' + esc(S.you.name) + " v " + esc(o.name) + "</div></div>" +
+      '<button class="btn" data-act="shotGo">Play</button>';
+  }
   function shotPlayScreen() {
-    var S = G.shot, g = S.game, opp = S.opps[S.idx], weak = shotWeak(opp);
-    var h = header() + '<div class="panel"><div class="stat"><span class="muted">Opponent ' + (S.idx + 1) + " of " + SHOT_OPPS + (S.idx === SHOT_OPPS - 1 ? " \u00b7 the boss" : "") + "</span><b>" + esc(opp.name) + " \u00b7 " + opp.ovr + "</b></div>" +
-      '<div class="shotscore"><span>' + g.a + ' <small>' + esc(surname(S.you.name)) + (g.srv === 0 ? " \u2022 serving" : "") + '</small></span><span><small>' + (g.srv === 1 ? "serving \u2022 " : "") + esc(surname(opp.name)) + "</small> " + g.b + "</span></div>";
-    if (S.over || g.done) {
-      var won = g.a > g.b;
-      h += '<p class="verdict ' + (won ? "win" : "loss") + '">' + (won ? "You beat " + esc(surname(opp.name)) + " " + g.a + "\u2013" + g.b : esc(surname(opp.name)) + " wins " + g.b + "\u2013" + g.a) + "</p>";
-      if (won && S.idx < SHOT_OPPS - 1) h += '<button class="btn" data-act="shotNext">Next opponent</button>';
-      else {
-        h += '<p class="lead" style="text-align:center">' + (won ? "You beat all five. Shot maker." : "Run over. You beat " + S.results.filter(Boolean).length + " of " + SHOT_OPPS + ".") + "</p>" +
-          '<button class="btn" data-act="shotNew">Start a new run</button>';
-      }
+    var S = G.shot, g = S.game, opp = S.opps[S.idx];
+    var h = header() + '<div class="smbar"><div class="smside"><span class="smn">' + esc(surname(S.you.name)) + '</span><i class="srvdot" id="smsrv0"' + (g.srv === 0 ? "" : " hidden") + '></i></div>' +
+      '<div class="sc"><span id="sma">' + g.a + '</span><span class="dash">–</span><span id="smb">' + g.b + "</span></div>" +
+      '<div class="smside r"><i class="srvdot" id="smsrv1"' + (g.srv === 1 ? "" : " hidden") + '></i><span class="smn">' + esc(surname(opp.name)) + "</span></div></div>";
+    if (g.done) {
+      var won = g.a > g.b, last = S.over;
+      h += '<div class="panel"><p class="verdict ' + (won ? "win" : "loss") + '">' + (won ? "You beat " + esc(surname(opp.name)) + " " + g.a + "–" + g.b : esc(surname(opp.name)) + " wins " + g.b + "–" + g.a) + "</p>";
+      if (!last) h += '<button class="btn" data-act="shotNext">Next opponent</button>';
+      else h += '<p class="lead" style="text-align:center">' + (won ? "You beat all five. Shot maker." : "Run over. You beat " + S.results.filter(Boolean).length + " of " + SHOT_OPPS + ".") + "</p>" +
+        '<button class="btn" data-act="shotNew">Start a new run</button>';
       h += "</div>";
-      if (S.over) h += sharePanel();
+      if (last) h += sharePanel();
       return h;
     }
-    h += '<p class="shotmsg" id="shotmsg">' + esc(G.shotMsg || (g.srv === 0 ? "Your serve. Pick your spot." : "Their serve. Return it where it hurts.")) + "</p>" +
-      '<div class="shotwall" id="shotwall" aria-label="Front wall. Tap or swipe where the ball should hit.">' +
-      '<i class="weakside" style="' + (weak === "L" ? "left:0" : "right:0") + '"><span>WEAK HAND</span></i>' +
-      '<i class="killline"><span>KILL</span></i><i class="floor"></i>' +
-      (S.last ? '<i class="mark" style="left:' + (S.last.lx * 100) + "%;top:" + (Math.min(S.last.ly, 1) * 100) + '%"></i>' : "") +
-      '<i class="opp" id="shotopp" style="left:' + (g.oppX * 100) + '%">' + esc(surname(opp.name).slice(0, 3).toUpperCase()) + "</i>" +
-      '<svg id="shotsvg"></svg></div>' +
-      '<p class="small muted" style="text-align:center">Swipe or tap where the ball should hit the wall.</p></div>';
-    return h;
+    return h + '<div class="smwrap"><canvas id="smcv" aria-label="Handball court. Draw a line to where you want to hit the front wall."></canvas><div class="smflash" id="smflash"></div></div>' +
+      '<p class="shotmsg" id="smmsg"></p>';
   }
-  function shotNewGame(S) { S.game = { a: 0, b: 0, srv: Math.random() < 0.5 ? 0 : 1, oppX: pick([0.25, 0.5, 0.75]), done: false }; S.last = null; }
-  function shotSave() { store.set(KEY.shot, G.shot); }
-  /* Plays one shot aimed at (tx, ty) on the wall, with the ball flying there before the result shows */
-  function shotFire(tx, ty) {
-    var S = G.shot; if (!S || S.over || G.shotBusy) return;
-    var g = S.game, opp = S.opps[S.idx], r = shotPlay(S.you, opp, tx, ty, g.oppX);
-    G.shotBusy = true;
-    var wall = document.getElementById("shotwall"), ball = document.createElement("i");
-    if (wall) {
-      ball.className = "ball"; ball.style.left = "50%"; ball.style.top = "100%"; wall.appendChild(ball);
-      ball.animate ? ball.animate([{ left: "50%", top: "100%", transform: "scale(1.6)" }, { left: (r.lx * 100) + "%", top: (Math.min(r.ly, 1) * 100) + "%", transform: "scale(1)" }], { duration: reduce ? 0 : 320, easing: "ease-out", fill: "forwards" }) : null;
+
+  /* ---- the court: a perspective view from behind the back wall ---- */
+  var SM = null, CAMZ = 50, CAMY = 8, CDEEP = 40;
+  function smMount() {
+    var cv = document.getElementById("smcv"); if (!cv) return;
+    var S = G.shot, W = cv.clientWidth || 360, H = Math.round(W * 1.12), dpr = window.devicePixelRatio || 1;
+    cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
+    var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    SM = { cv: cv, x: ctx, W: W, H: H, f: 0.9 * W, cx: W / 2, hor: 0.4 * W, q: [], phase: "wait", path: null, hard: false,
+      you: { x: 2, z: 29, sw: 0 }, opp: { x: -2, z: 18, sw: 0 }, ball: null, run: false };
+    smStartRally();
+  }
+  function P(x, y, z) { var d = CAMZ - z; return [SM.cx + SM.f * x / d, SM.hor - SM.f * (y - CAMY) / d, SM.f / d]; }
+  function toWall(sx, sy) { return { x: (sx - SM.cx) * CAMZ / SM.f, y: CAMY + (SM.hor - sy) * CAMZ / SM.f }; }
+  function poly(pts, fill) { var x = SM.x; x.beginPath(); pts.forEach(function (p, i) { var q = P(p[0], p[1], p[2]); if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.closePath(); x.fillStyle = fill; x.fill(); }
+  function line3(a, b, col, w, dash) { var x = SM.x, p = P(a[0], a[1], a[2]), q = P(b[0], b[1], b[2]); x.save(); x.strokeStyle = col; x.lineWidth = w; if (dash) x.setLineDash(dash); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); x.restore(); }
+  function smDraw() {
+    if (!SM) return;
+    var x = SM.x, W = SM.W, H = SM.H, D = CDEEP, i;
+    x.clearRect(0, 0, W, H); x.fillStyle = "#0a120d"; x.fillRect(0, 0, W, H);
+    poly([[-10, 20, 0], [10, 20, 0], [10, 20, D], [-10, 20, D]], "#efeee9");                  /* ceiling */
+    [6, 16, 26].forEach(function (z) { [-5, 0, 5].forEach(function (cx) { poly([[cx - 1.4, 20, z], [cx + 1.4, 20, z], [cx + 1.4, 20, z + 1.2], [cx - 1.4, 20, z + 1.2]], "#ffffff"); }); });
+    poly([[-10, 0, 0], [-10, 20, 0], [-10, 20, D], [-10, 0, D]], "#e3e1da");                  /* side walls */
+    poly([[10, 0, 0], [10, 20, 0], [10, 20, D], [10, 0, D]], "#dcd9d1");
+    var fl = P(0, 0, 0), fn = P(0, 0, D), g = x.createLinearGradient(0, fl[1], 0, fn[1]); g.addColorStop(0, "#e2c294"); g.addColorStop(1, "#c99d63");
+    poly([[-10, 0, 0], [10, 0, 0], [10, 0, D], [-10, 0, D]], g);                              /* wooden floor */
+    for (i = -8.75; i <= 8.75; i += 1.25) line3([i, 0, 0], [i, 0, D], "rgba(120,80,40,0.16)", 1);
+    line3([-10, 0, 15], [10, 0, 15], "#c0392b", 2.5); line3([-10, 0, 20], [10, 0, 20], "#c0392b", 2.5);   /* service and short lines */
+    line3([-10, 0, 25], [10, 0, 25], "#c0392b", 2, [8, 8]);                                            /* receiving line */
+    line3([-8.5, 0, 15], [-8.5, 0, 20], "#c0392b", 2); line3([8.5, 0, 15], [8.5, 0, 20], "#c0392b", 2);
+    poly([[-10, 0, 0], [10, 0, 0], [10, 20, 0], [-10, 20, 0]], "#f7f6f2");                    /* front wall */
+    var c = P(0, 12.5, 0); drawLogo(x, c[0], c[1], 2.6 * c[2]);
+    x.fillStyle = "#253a2e"; x.textAlign = "center"; x.font = "700 " + Math.round(1.25 * c[2]) + 'px "Barlow Condensed","Arial Narrow",sans-serif';
+    var t = P(0, 8.2, 0); x.fillText("THE HANDBALL ALLEY", t[0], t[1]);
+    ["rgba(0,0,0,0.10)"].forEach(function (col) { line3([-10, 0, 0], [-10, 20, 0], col, 1.5); line3([10, 0, 0], [10, 20, 0], col, 1.5); line3([-10, 20, 0], [10, 20, 0], col, 1.5); line3([-10, 0, 0], [10, 0, 0], "rgba(0,0,0,0.18)", 1.5); });
+    if (SM.target) { var tg = P(SM.target.x, Math.max(0, SM.target.y), 0); x.strokeStyle = SM.target.y < 0 ? "#c0392b" : "#cc4d3b"; x.lineWidth = 3; x.beginPath(); x.arc(tg[0], tg[1], 0.9 * tg[2], 0, 7); x.stroke(); }
+    /* people and ball, furthest first */
+    var items = [{ z: SM.opp.z, d: function () { figure(SM.opp, "#1f4d33", "#13261b"); } }, { z: SM.you.z, d: function () { figure(SM.you, "#d9503a", "#1d1d1d"); } }];
+    if (SM.ball) items.push({ z: SM.ball.z, d: drawBall });
+    items.sort(function (a, b) { return a.z - b.z; }).forEach(function (it) { it.d(); });
+    if (SM.path && SM.target && SM.ball) {
+      var bp = P(SM.ball.x, SM.ball.y, SM.ball.z), tp = P(SM.target.x, Math.max(0, SM.target.y), 0);
+      x.save(); x.setLineDash([6, 7]); x.strokeStyle = "rgba(204,77,59,0.85)"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(bp[0], bp[1]); x.lineTo(tp[0], tp[1]); x.stroke(); x.restore();
     }
-    setTimeout(function () {
-      var serving = g.srv === 0, msg;
-      if (r.win) { if (serving) g.a++; else g.srv = 0; }
-      else { if (!serving) g.b++; else g.srv = 1; }
-      var what = { floor: "Into the floor.", kill: "Kill shot!", low: "Low and hard.", mid: "Mid-wall.", ceiling: "Up off the ceiling." }[r.kind];
-      if (r.win) msg = what + (serving ? " Point to you." : " Serve's yours.");
-      else msg = r.kind === "floor" ? what + (serving ? " Serve goes over." : " Point to them.") : what + " They got it back" + (serving ? ". Serve goes over." : ". Point to them.");
-      G.shotMsg = msg; S.last = { lx: r.lx, ly: r.ly };
-      g.oppX = pick([0.25, 0.5, 0.75]);
-      if (g.a >= SHOT_TO || g.b >= SHOT_TO) {
-        g.done = true; var won = g.a > g.b; S.results.push(won);
-        if (!won || S.idx === SHOT_OPPS - 1) {
-          S.over = true;
-          var beat = S.results.filter(Boolean).length; if (beat > (store.get(KEY.shotBest) || 0)) store.set(KEY.shotBest, beat);
-        }
-      }
-      shotSave(); G.shotBusy = false; render();
-    }, reduce ? 0 : 380);
+    if (SM.path && SM.path.length > 1) {
+      x.save(); x.lineCap = "round"; x.lineJoin = "round";
+      x.strokeStyle = "rgba(255,255,255,0.35)"; x.lineWidth = 12; x.beginPath(); SM.path.forEach(function (p, k) { if (k) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.stroke();
+      x.strokeStyle = "#ffffff"; x.lineWidth = 4; x.stroke(); x.restore();
+    }
   }
-  /* Swipe or tap on the wall: the ball goes where the finger is released */
+  function figure(p, top, bottom) {
+    var x = SM.x, f = P(p.x, 0, p.z), s = f[2], hd = P(p.x, 5.4, p.z), sh = P(p.x, 4.6, p.z), hip = P(p.x, 2.8, p.z);
+    x.fillStyle = "rgba(0,0,0,0.22)"; x.beginPath(); x.ellipse(f[0], f[1], 1.1 * s, 0.35 * s, 0, 0, 7); x.fill();
+    x.strokeStyle = "#e8c9a8"; x.lineCap = "round"; x.lineWidth = 0.42 * s;
+    x.beginPath(); x.moveTo(f[0] - 0.45 * s, f[1]); x.lineTo(hip[0] - 0.25 * s, hip[1]); x.moveTo(f[0] + 0.45 * s, f[1]); x.lineTo(hip[0] + 0.25 * s, hip[1]); x.stroke();
+    x.fillStyle = bottom; x.fillRect(hip[0] - 0.62 * s, hip[1] - 0.2 * s, 1.24 * s, 0.9 * s);
+    x.fillStyle = top; x.beginPath(); x.roundRect ? x.roundRect(sh[0] - 0.7 * s, sh[1], 1.4 * s, hip[1] - sh[1], 0.3 * s) : x.rect(sh[0] - 0.7 * s, sh[1], 1.4 * s, hip[1] - sh[1]); x.fill();
+    var a = p.sw ? P(p.x + 1.2, 6.4, p.z) : P(p.x + 0.95, 3.3, p.z);
+    x.strokeStyle = "#e8c9a8"; x.lineWidth = 0.32 * s; x.beginPath(); x.moveTo(sh[0] + 0.55 * s, sh[1] + 0.25 * s); x.lineTo(a[0], a[1]); x.stroke();
+    x.fillStyle = "#e8c9a8"; x.beginPath(); x.arc(hd[0], hd[1], 0.42 * s, 0, 7); x.fill();
+  }
+  function drawBall() {
+    var b = SM.ball, x = SM.x, sh = P(b.x, 0, b.z), p = P(b.x, b.y, b.z), r = Math.max(3.5, 0.42 * p[2]);
+    x.fillStyle = "rgba(0,0,0,0.25)"; x.beginPath(); x.ellipse(sh[0], sh[1], r, r * 0.35, 0, 0, 7); x.fill();
+    x.fillStyle = "#1c2b45"; x.beginPath(); x.arc(p[0], p[1], r, 0, 7); x.fill();
+    x.fillStyle = "rgba(255,255,255,0.45)"; x.beginPath(); x.arc(p[0] - r * 0.3, p[1] - r * 0.3, r * 0.35, 0, 7); x.fill();
+  }
+
+  /* ---- animation: a queue of steps, each with a duration ---- */
+  function smLoop() {
+    if (!SM || !document.body.contains(SM.cv)) { SM = SM && !document.body.contains(SM.cv) ? null : SM; return; }
+    var now = performance.now(), st = SM.q[0];
+    if (st) {
+      if (!st.t0) st.t0 = now;
+      var t = Math.min(1, (now - st.t0) / st.dur);
+      st.step(t);
+      if (t >= 1) { SM.q.shift(); if (st.done) st.done(); }
+    }
+    smDraw();
+    if (SM && (SM.q.length || SM.phase === "aim")) requestAnimationFrame(smLoop); else if (SM) SM.run = false;
+  }
+  function smKick() { if (SM && !SM.run) { SM.run = true; requestAnimationFrame(smLoop); } }
+  function SPEED(ms) { return reduce ? ms * 0.5 : ms; }
+  /* ball flies from a to b with an optional arc; movers run players to spots at the same time */
+  function fly(a, b, ms, arc, movers, done) {
+    var start = movers ? movers.map(function (m) { return { p: m.p, x0: m.p.x, z0: m.p.z, x1: m.x, z1: m.z }; }) : [];
+    SM.q.push({ dur: SPEED(ms), step: function (t) {
+      SM.ball = { x: a[0] + (b[0] - a[0]) * t, y: a[1] + (b[1] - a[1]) * t + (arc || 0) * 4 * t * (1 - t), z: a[2] + (b[2] - a[2]) * t };
+      start.forEach(function (m) { var e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; m.p.x = m.x0 + (m.x1 - m.x0) * e; m.p.z = m.z0 + (m.z1 - m.z0) * e; });
+    }, done: done });
+    smKick();
+  }
+  function pause(ms, done) { SM.q.push({ dur: SPEED(ms), step: function () {}, done: done }); smKick(); }
+  function swing(p) { p.sw = 1; setTimeout(function () { p.sw = 0; }, SPEED(220)); }
+  function msg(t) { var el = document.getElementById("smmsg"); if (el) el.textContent = t; }
+  function flash(big, small, word) {
+    var el = document.getElementById("smflash"); if (!el) return;
+    el.classList.toggle("word", !!word);
+    el.innerHTML = esc(big) + (small ? "<small>" + esc(small) + "</small>" : "");
+    el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
+    el.onanimationend = function () { el.classList.remove("on"); };
+  }
+  function hand(p) { return [p.x + 0.9, 3.2, p.z]; }
+
+  /* ---- a rally ---- */
+  function smStartRally() {
+    var S = G.shot, g = S.game;
+    SM.target = null; SM.path = null; SM.hard = false;
+    if (g.srv === 0) { SM.you.x = 1; SM.you.z = 17.5; SM.opp.x = -2; SM.opp.z = 31; SM.ball = { x: 1.9, y: 3.2, z: 17.5 }; smAim("Your serve. Draw a line to the front wall."); }
+    else { SM.opp.x = -1; SM.opp.z = 17.5; SM.you.x = 2; SM.you.z = 31; SM.ball = { x: -0.1, y: 3.2, z: 17.5 }; msg("Their serve."); smDraw(); pause(700, smAiServe); }
+  }
+  function smAim(text) { SM.phase = "aim"; msg(text); smKick(); }
+  function smAiServe() {
+    var S = G.shot, opp = S.opps[S.idx], you = S.you, ace = shotAce(opp, you), tx = (Math.random() * 2 - 1) * 7, ty = 6 + Math.random() * 6;
+    var land = { x: clamp(SM.you.x + (Math.random() * 2 - 1) * (ace ? 7 : 3), -8.5, 8.5), z: 29 + Math.random() * 4 };
+    swing(SM.opp);
+    fly(hand(SM.opp), [tx, ty, 0], 420, 0, null, function () {
+      if (ace) {
+        fly([tx, ty, 0], [land.x, 0, land.z], 420, 3, [{ p: SM.you, x: (SM.you.x + land.x) / 2, z: SM.you.z }], function () {
+          fly([land.x, 0, land.z], [land.x * 1.1, 2, 44], 380, 2, null, function () { smRallyEnd(false, "Ace"); });
+        });
+      } else {
+        fly([tx, ty, 0], [land.x, 0, land.z], 420, 3, [{ p: SM.you, x: land.x - 0.9, z: land.z + 1 }], function () {
+          fly([land.x, 0, land.z], [land.x, 3.2, land.z + 1], 220, 2, null, function () {
+            SM.hard = Math.random() < 0.25; smAim(SM.hard ? "Tough serve. Your shot." : "Your shot. Draw where to hit it.");
+          });
+        });
+      }
+    });
+  }
+  /* you release the line at screen point (sx, sy) */
+  function smShoot(sx, sy) {
+    var S = G.shot, opp = S.opps[S.idx], you = S.you, w = toWall(sx, sy), note = "";
+    SM.phase = "fly"; SM.path = null;
+    if (Math.abs(w.x) > 10) { w.x = clamp(w.x, -9.6, 9.6); note = "Off the side wall. "; }
+    if (w.y > 20) { w.y = 19.5; note = "Off the ceiling. "; }
+    SM.target = { x: w.x, y: w.y };
+    var sd = shotScatter(you.ovr, SM.hard), ax = clamp(w.x + gauss() * sd, -9.7, 9.7), ay = Math.min(19.6, w.y + gauss() * sd * 0.8);
+    var kind = shotKind(ay), from = hand(SM.you);
+    swing(SM.you);
+    if (kind === "skip") {
+      var fz = Math.max(1, Math.min(6, SM.you.z * 0.2));
+      fly(from, [ax, 0, fz], 380, 0, null, function () { fly([ax, 0, fz], [ax, 0.6, 0], 160, 0.4, null, function () {
+        msg("Into the floor first."); smRallyEnd(false, "Skip");
+      }); });
+      return;
+    }
+    var land = shotLand(ax, kind, SM.you.x), back = Math.random() < shotReturnChance(kind, land, SM.opp, you, opp);
+    var reach = back ? { x: land.x + 0.9, z: land.z + 0.6 } : { x: SM.opp.x + (land.x - SM.opp.x) * 0.55, z: SM.opp.z + (land.z - SM.opp.z) * 0.55 };
+    var hit = { kill: "Kill shot! ", low: "Low and hard. ", mid: "", high: "High and deep. " }[kind];
+    fly(from, [ax, Math.max(0.25, ay), 0], 420, 0, null, function () {
+      fly([ax, Math.max(0.25, ay), 0], [land.x, 0, land.z], 360 + land.z * 9, kind === "high" ? 9 : kind === "mid" ? 4 : 1.2,
+        [{ p: SM.opp, x: reach.x, z: reach.z }, { p: SM.you, x: clamp(SM.you.x * 0.5, -6, 6), z: 26 }], function () {
+          if (!back) {
+            fly([land.x, 0, land.z], [land.x * 1.15, kind === "kill" ? 0.3 : 2, 44], 420, kind === "kill" ? 0.2 : 1.5, null, function () { msg(note + hit + "They couldn't get it."); smRallyEnd(true, kind === "kill" ? "Kill shot" : "Winner"); });
+          } else {
+            fly([land.x, 0, land.z], [SM.opp.x + 0.9, 3.2, SM.opp.z], 200, 1.5, null, function () { msg(note + hit + "Returned."); smAiShot(kind); });
+          }
+        });
+    });
+  }
+  function smAiShot(yourKind) {
+    var S = G.shot, opp = S.opps[S.idx], you = S.you, r = shotAi(opp, you, yourKind), k = shotKind(r.ty);
+    var land = shotLand(r.tx, k, SM.opp.x);
+    swing(SM.opp);
+    fly(hand(SM.opp), [r.tx, r.ty, 0], 420, 0, null, function () {
+      var reach = r.winner ? { x: SM.you.x + (land.x - SM.you.x) * 0.55, z: SM.you.z + (land.z - SM.you.z) * 0.55 } : { x: land.x - 0.9, z: land.z + 0.6 };
+      fly([r.tx, r.ty, 0], [land.x, 0, land.z], 360 + land.z * 9, k === "high" ? 9 : k === "mid" ? 4 : 1.2,
+        [{ p: SM.you, x: reach.x, z: reach.z }, { p: SM.opp, x: clamp(SM.opp.x * 0.5, -6, 6), z: 22 }], function () {
+          if (r.winner) fly([land.x, 0, land.z], [land.x * 1.15, 0.3, 44], 420, 0.2, null, function () { smRallyEnd(false, "Winner"); });
+          else fly([land.x, 0, land.z], hand(SM.you), 200, 1.5, null, function () {
+            SM.hard = r.hard; SM.target = null; smAim(r.hard ? "Low and fast. Tough one." : "Your shot.");
+          });
+        });
+    });
+  }
+  function smRallyEnd(youWon, label) {
+    var S = G.shot, g = S.game, opp = S.opps[S.idx];
+    SM.phase = "wait";
+    var scored = false;
+    if (youWon) { if (g.srv === 0) { g.a++; scored = true; } else g.srv = 0; }
+    else { if (g.srv === 1) { g.b++; scored = true; } else g.srv = 1; }
+    if (scored) flash(g.a + "–" + g.b, label + (youWon ? " · point to you" : " · point to " + surname(opp.name)));
+    else flash(label, "Side out · " + (g.srv === 0 ? "your serve" : "their serve"), true);
+    var a = document.getElementById("sma"), b = document.getElementById("smb"), s0 = document.getElementById("smsrv0"), s1 = document.getElementById("smsrv1");
+    if (a) a.textContent = g.a; if (b) b.textContent = g.b; if (s0) s0.hidden = g.srv !== 0; if (s1) s1.hidden = g.srv !== 1;
+    if (g.a >= SHOT_TO || g.b >= SHOT_TO) {
+      g.done = true; var won = g.a > g.b; S.results.push(won);
+      if (!won || S.idx === SHOT_OPPS - 1) { S.over = true; var beat = S.results.filter(Boolean).length; if (beat > (store.get(KEY.shotBest) || 0)) store.set(KEY.shotBest, beat); }
+      shotSave();
+      pause(1500, function () { SM = null; render(); });
+      return;
+    }
+    shotSave();
+    pause(1300, smStartRally);
+  }
+  function shotNewGame(S) { S.game = { a: 0, b: 0, srv: Math.random() < 0.5 ? 0 : 1, done: false }; }
+  function shotSave() { store.set(KEY.shot, G.shot); }
+  /* drawing the line: press anywhere on the court, release on the spot you want to hit */
   (function () {
-    var drag = null;
-    function rel(e, wall) { var b = wall.getBoundingClientRect(); return { x: clamp((e.clientX - b.left) / b.width, 0, 1), y: clamp((e.clientY - b.top) / b.height, 0, 1), b: b }; }
+    function pt(e) { var b = SM.cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
     document.addEventListener("pointerdown", function (e) {
-      var wall = e.target.closest && e.target.closest("#shotwall"); if (!wall || G.shotBusy) return;
-      e.preventDefault(); try { wall.setPointerCapture(e.pointerId); } catch (x) {}
-      drag = { wall: wall, start: rel(e, wall) };
+      if (!SM || SM.phase !== "aim" || e.target !== SM.cv) return;
+      e.preventDefault(); try { SM.cv.setPointerCapture(e.pointerId); } catch (x) {}
+      SM.path = [pt(e)]; SM.drag = true;
+      var w = toWall(SM.path[0][0], SM.path[0][1]); SM.target = { x: clamp(w.x, -10, 10), y: Math.min(20, w.y) };
     });
     document.addEventListener("pointermove", function (e) {
-      if (!drag) return;
-      var p = rel(e, drag.wall), svg = document.getElementById("shotsvg");
-      if (svg) svg.innerHTML = '<line x1="' + (drag.start.x * 100) + '%" y1="' + (drag.start.y * 100) + '%" x2="' + (p.x * 100) + '%" y2="' + (p.y * 100) + '%" stroke="#cc4d3b" stroke-width="4" stroke-linecap="round" stroke-opacity=".6"/><circle cx="' + (p.x * 100) + '%" cy="' + (p.y * 100) + '%" r="12" fill="none" stroke="#cc4d3b" stroke-width="3"/>';
+      if (!SM || !SM.drag) return;
+      var p = pt(e); SM.path.push(p); var w = toWall(p[0], p[1]); SM.target = { x: clamp(w.x, -10, 10), y: Math.min(20, w.y) };
     });
     document.addEventListener("pointerup", function (e) {
-      if (!drag) return;
-      var p = rel(e, drag.wall); drag = null;
-      shotFire(p.x, p.y);
+      if (!SM || !SM.drag) return;
+      SM.drag = false; var p = pt(e); smShoot(p[0], p[1]);
     });
-    document.addEventListener("pointercancel", function () { drag = null; });
+    document.addEventListener("pointercancel", function () { if (SM) { SM.drag = false; SM.path = null; } });
   })();
 
   /* ---------- render and persistence ---------- */
@@ -2401,9 +2601,11 @@ if (typeof module !== "undefined") {
     else if (s === "legendsRun") h = legendsRunScreen();
     else if (s === "shotHome") h = shotHomeScreen();
     else if (s === "shotPlay") h = shotPlayScreen();
+    else if (s === "shotCard") h = shotCardScreen();
     else h = createScreen();
     if (G.last && !G.last.shown && G.busy) h = liveView(h, G.last);
     app.innerHTML = h;
+    if (s === "shotPlay" && G.shot && !G.shot.game.done) smMount();
     var tr = app.querySelector(".tree");
     if (tr) { var col = tr.children[Number(tr.getAttribute("data-cur"))]; if (col) tr.scrollLeft = Math.max(0, col.offsetLeft - 12); }
     persist();
@@ -2849,10 +3051,11 @@ if (typeof module !== "undefined") {
     shotNew: function () {
       var you = drawPlayer([]);
       G.shot = { you: you, opps: shotLadder(you), idx: 0, results: [], over: false };
-      shotNewGame(G.shot); shotSave(); G.shotMsg = "You drew " + you.name + " (" + you.ovr + "). " + (G.shot.game.srv === 0 ? "Your serve." : "Their serve."); go("shotPlay");
+      shotNewGame(G.shot); shotSave(); go("shotCard");
     },
-    shotResume: function () { G.shotMsg = ""; go("shotPlay"); },
-    shotNext: function () { var S = G.shot; if (!S || S.over) return; S.idx++; shotNewGame(S); shotSave(); G.shotMsg = "Next up: " + S.opps[S.idx].name + "."; go("shotPlay"); },
+    shotGo: function () { go("shotPlay"); },
+    shotResume: function () { go(G.shot.game.done ? "shotPlay" : "shotCard"); },
+    shotNext: function () { var S = G.shot; if (!S || S.over) return; S.idx++; shotNewGame(S); shotSave(); go("shotCard"); },
     openLegends: function () { G.mode = "legends"; G.last = null; G.drawn = false; G.copied = ""; go("legendsHome"); },
     legDraw: function () { G.legPick = null; runDraw(function () { return LEGENDS[Math.floor(Math.random() * LEGENDS.length)]; }, function (p) { G.legPick = p; }, LEGENDS); },
     legStart: function (b) {
