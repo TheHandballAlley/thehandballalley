@@ -236,6 +236,9 @@ body.ov-open #app { filter: blur(7px) brightness(0.5); pointer-events: none; use
 
 /* sharing */
 a.btn { display: flex; align-items: center; justify-content: center; text-decoration: none; box-sizing: border-box; }
+.champ { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--gold); background: var(--gold-soft); font-size: 14px; }
+.champ b { color: var(--gold); }
+.share-img.story { max-width: 200px; }
 .share-img { display: block; width: 100%; max-width: 300px; margin: 0 auto 12px; border-radius: 12px; border: 1px solid var(--line); }
 h3.sub { margin: 14px 0 8px; }
 
@@ -1209,6 +1212,20 @@ if (typeof module !== "undefined") {
   function curCph() { return G.busy && G.cphView ? G.cphView : G.cph; }
   function curDaily() { return G.busy && G.dailyView ? G.dailyView : G.daily; }
   function liveStreak(d, day) { return d && (d.lastWinDay === day || d.lastWinDay === day - 1) ? d.streak : 0; }
+  /* Last week's champion, fetched once per visit */
+  function loadChampion() {
+    if (!API || G.champ !== undefined) return;
+    G.champ = null;
+    var wk = weekIndex(Date.now()) - 1;
+    api({ action: "top", week: wk }).then(function (j) {
+      if (j && j.ok && j.rows && j.rows.length) { G.champ = { week: wk, row: j.rows[0] }; if (G.screen === "home" || G.screen === "weeklyHome") render(); }
+    }).catch(function () {});
+  }
+  function champLine() {
+    var c = G.champ;
+    if (!c || c.week !== weekIndex(Date.now()) - 1) return "";
+    return '<div class="champ">\ud83c\udfc6<span>Last week\'s champion: <b>' + esc(c.row.nick) + "</b>, " + dash(c.row.wins, c.row.losses) + ".</span></div>";
+  }
   function weekRec() { var w = store.get(KEY.week); return w && w.week === G.week ? w : null; }
   function freshWeek() { G.week = weekIndex(Date.now()); }
   function liveRun(run, wk) { return !!(run && run.week === wk && run.screen !== "final"); }
@@ -1228,6 +1245,7 @@ if (typeof module !== "undefined") {
     });
   }
   if (API) {
+    setTimeout(loadChampion, 0);
     api({ action: "ping" }).then(function (j) { G.online = !!(j && j.ok); if (G.screen === "home" || G.screen === "weeklyHome") render(); })
       .catch(function () { G.online = false; if (G.screen === "home" || G.screen === "weeklyHome") render(); });
   }
@@ -1394,7 +1412,7 @@ if (typeof module !== "undefined") {
     h += '<div class="sec">Today</div>' +
       rowCard("openDaily", "\ud83d\udd25", "Daily draw", esc(dStatus), dToday ? '<span class="arrow">\u203a</span>' : '<span class="pill">Play</span>') +
       '<div class="sec">Game modes</div>' +
-      rowCard("openWeekly", "\ud83c\udfc6", "Weekly challenge", esc(wkStatus), wr ? '<span class="arrow">\u203a</span>' : '<span class="pill">' + (inProg ? "Resume" : "Play") + "</span>") +
+      rowCard("openWeekly", "\ud83c\udfc6", "Weekly challenge", esc(wkStatus), wr ? '<span class="arrow">\u203a</span>' : '<span class="pill">' + (inProg ? "Resume" : "Play") + "</span>") + champLine() +
       rowCard("openCounty", "\ud83d\uddfa\ufe0f", "County Championship", esc(cStatus), cp && cp.stage === "champ" ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
       rowCard("openLegends", "\u2b50", "Legends Only", esc(lgStatus), lgLive ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
       rowCard("openCareer", "\ud83d\udcc8", "Career", esc(carStatus), c ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
@@ -1519,7 +1537,7 @@ if (typeof module !== "undefined") {
   /* ---------- weekly challenge ---------- */
   function weeklyHome() {
     var wk = G.week, wr = weekRec(), run = store.get(KEY.run), inProg = liveRun(run, wk);
-    var h = header() + "<div><h2>Weekly challenge</h2><p class=\"muted\">Week of " + weekLabel(wk) + " \u00b7 resets Monday</p></div>";
+    var h = header() + "<div><h2>Weekly challenge</h2><p class=\"muted\">Week of " + weekLabel(wk) + " \u00b7 resets Monday</p></div>" + champLine();
     if (!API) h += banner("The online leaderboard isn't connected. Your result will be saved on this device only.");
     else if (G.online === false) h += banner("Can't reach the online leaderboard right now. You can still play and send your score later.");
     if (wr) {
@@ -1631,7 +1649,16 @@ if (typeof module !== "undefined") {
         '<p class="small muted">' + (G.boardState === "ok" ? rows.length + " player" + (rows.length === 1 ? "" : "s") + " this week." : "Run is wins in a row from your first match.") + "</p>"
         : '<p class="muted">Nobody has posted a score for this week yet.</p>';
     }
-    return h + '<div class="panel"><h3>Week of ' + weekLabel(wk) + "</h3>" + body + "</div>";
+    h += '<div class="panel"><h3>Week of ' + weekLabel(wk) + "</h3>" + body + "</div>";
+    if (G.tableWeek === -1 && G.boardState === "ok" && G.board && G.board.rows.length) {
+      var ch = G.board.rows[0], ci = G.champImg && G.champImg.week === wk ? G.champImg.url : "";
+      h += '<div class="panel"><h3>Champion</h3><div class="champ">\ud83c\udfc6<span><b>' + esc(ch.nick) + "</b> won the week, " + dash(ch.wins, ch.losses) + ".</span></div>" +
+        (ci ? '<img class="share-img story" alt="Champion card for ' + esc(ch.nick) + '" src="' + ci + '">' +
+          '<div class="row"><button class="btn" data-act="shareChamp">Share</button><a class="btn ghost" href="' + ci + '" download="handball-champion.png">Save picture</a></div>' +
+          (G.champMsg ? '<p class="ok">' + esc(G.champMsg) + "</p>" : '<p class="small muted">Sized for Instagram Stories. Tag ' + IG + ".</p>")
+          : '<button class="btn ghost" data-act="champCard">Make the champion card</button>') + "</div>";
+    }
+    return h;
   }
   function loadBoard() {
     var wk = G.week + G.tableWeek;
@@ -1998,13 +2025,32 @@ if (typeof module !== "undefined") {
   function fitFont(x, text, maxW, px, weight, family) {
     while (px > 18) { x.font = weight + " " + px + "px " + family; if (x.measureText(text).width <= maxW) break; px -= 2; }
   }
-  function drawShareImage(m) {
-    var W = 1080, H = 1350, cv = document.createElement("canvas"), x, i;
-    cv.width = W; cv.height = H; x = cv.getContext("2d");
-    var FD = '"Barlow Condensed","Arial Narrow",Impact,sans-serif', FB = 'Barlow,Arial,Helvetica,sans-serif';
+  var IG = "@thehandballalley";
+  var FD = '"Barlow Condensed","Arial Narrow",Impact,sans-serif', FB = 'Barlow,Arial,Helvetica,sans-serif';
+  /* The logo (green circle, cream walls, red ball), drawn at centre cx, cy with radius r */
+  function drawLogo(x, cx, cy, r) {
+    var k = r / 22.5;
+    function P(px, py) { return [cx + (px - 24) * k, cy + (py - 24) * k]; }
+    function poly(pts, col) { x.fillStyle = col; x.beginPath(); pts.forEach(function (q, i) { var p = P(q[0], q[1]); if (i) x.lineTo(p[0], p[1]); else x.moveTo(p[0], p[1]); }); x.closePath(); x.fill(); }
+    x.fillStyle = "#253a2e"; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = "rgba(240,238,228,0.25)"; x.lineWidth = Math.max(2, 1.5 * k); x.stroke();
+    poly([[15.5, 14.5], [18.1, 14.5], [18.1, 25.3], [10.2, 35], [10.2, 28.6]], "#d8d3c4");
+    poly([[32.5, 14.5], [29.9, 14.5], [29.9, 25.3], [37.8, 35], [37.8, 28.6]], "#d8d3c4");
+    poly([[19.4, 14.5], [28.6, 14.5], [28.6, 24.9], [19.4, 24.9]], "#f0eee4");
+    var d = P(24.6, 18.2); x.fillStyle = "#cc4d3b"; x.beginPath(); x.arc(d[0], d[1], 1.5 * k, 0, Math.PI * 2); x.fill();
+  }
+  function cardBase(W, H) {
+    var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var x = cv.getContext("2d");
     var bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1a2e22"); bg.addColorStop(1, "#08100b"); x.fillStyle = bg; x.fillRect(0, 0, W, H);
     x.strokeStyle = "rgba(226,96,74,0.5)"; x.lineWidth = 6; x.strokeRect(36, 36, W - 72, H - 72);
     x.textAlign = "center"; x.textBaseline = "alphabetic";
+    return { cv: cv, x: x };
+  }
+  /* story = true gives a 1080x1920 picture for Instagram Stories; otherwise 1080x1350 for posts and chats */
+  function drawShareImage(m, story) {
+    var W = 1080, H = story ? 1920 : 1350, i, base = cardBase(W, H), cv = base.cv, x = base.x;
+    if (story) { drawLogo(x, W / 2, 190, 88); x.save(); x.translate(0, 320); }
     x.fillStyle = "#e2604a"; fitFont(x, m.kicker, W - 180, 44, 600, FB); x.fillText(m.kicker, W / 2, 150);
     x.fillStyle = "#f0eee4"; fitFont(x, m.big, W - 160, 340, 700, FD); x.fillText(m.big, W / 2, 500);
     x.fillStyle = "#d8d3c4"; fitFont(x, m.line, W - 160, 58, 600, FB); x.fillText(m.line, W / 2, 595);
@@ -2020,17 +2066,57 @@ if (typeof module !== "undefined") {
         x.beginPath(); if (x.roundRect) x.roundRect(px, py, cell, cell, 8); else x.rect(px, py, cell, cell); x.fill();
       }
     }
-    x.fillStyle = "#f0eee4"; x.font = "700 64px " + FD; x.fillText("THE HANDBALL ALLEY", W / 2, 1250);
-    x.fillStyle = "#a7b2a6"; x.font = "500 28px " + FB; x.fillText("Unofficial fan game \u00b7 40x20 handball, simulated", W / 2, 1296);
+    if (story) x.restore();
+    cardFooter(x, W, H, story);
     return cv.toDataURL("image/png");
   }
-  function shareImgURL(m) {
-    var key = JSON.stringify([m.kicker, m.big, m.line, m.lines, m.pips]);
-    if (G.imgCache && G.imgCache.key === key) return G.imgCache.url;
+  function cardFooter(x, W, H, story) {
+    x.fillStyle = "#f0eee4"; x.font = "700 64px " + FD; x.fillText("THE HANDBALL ALLEY", W / 2, H - (story ? 190 : 100));
+    x.fillStyle = "#a7b2a6"; x.font = "500 28px " + FB; x.fillText("Unofficial fan game \u00b7 40x20 handball, simulated", W / 2, H - (story ? 144 : 54));
+    if (story) { x.fillStyle = "#e2604a"; x.font = "600 40px " + FB; x.fillText(IG, W / 2, H - 82); }
+  }
+  /* Weekly champion card for Instagram: the winner, then the top five */
+  function drawChampionImage(rows, wk) {
+    var W = 1080, H = 1920, base = cardBase(W, H), x = base.x, c = rows[0], i;
+    drawLogo(x, W / 2, 190, 88);
+    x.fillStyle = "#e2604a"; x.font = "600 44px " + FB; x.fillText("WEEKLY CHALLENGE \u00b7 WEEK OF " + weekLabel(wk).toUpperCase(), W / 2, 380);
+    x.fillStyle = "#ffd27a"; x.font = "700 120px " + FD; x.fillText("CHAMPION", W / 2, 520);
+    x.fillStyle = "#f0eee4"; fitFont(x, c.nick, W - 180, 170, 700, FD); x.fillText(c.nick, W / 2, 710);
+    x.fillStyle = "#d8d3c4"; x.font = "600 56px " + FB; x.fillText(c.wins + "\u2013" + c.losses + " \u00b7 unbeaten run " + c.run, W / 2, 800);
+    var top = 930, rowH = 104, L = 120, R = W - 120;
+    x.strokeStyle = "rgba(240,238,228,0.18)"; x.lineWidth = 2;
+    x.textAlign = "left"; x.fillStyle = "#a7b2a6"; x.font = "600 30px " + FB;
+    x.fillText("TOP 5", L, top - 24); x.textAlign = "right"; x.fillText("W\u2013L   RUN", R, top - 24);
+    for (i = 0; i < Math.min(5, rows.length); i++) {
+      var r = rows[i], y = top + i * rowH;
+      x.beginPath(); x.moveTo(L, y); x.lineTo(R, y); x.stroke();
+      x.textAlign = "left"; x.fillStyle = i === 0 ? "#ffd27a" : "#f0eee4"; x.font = "700 56px " + FD;
+      x.fillText((i + 1) + ".", L, y + 72); fitFont(x, r.nick, 520, 56, 700, FD); x.fillText(r.nick, L + 80, y + 72);
+      x.textAlign = "right"; x.font = "700 56px " + FD; x.fillText(r.wins + "\u2013" + r.losses + "   " + r.run, R, y + 72);
+    }
+    x.textAlign = "center";
+    var cta = "Think you can beat them? This week's challenge is live."; x.fillStyle = "#f0eee4"; fitFont(x, cta, W - 200, 44, 600, FB); x.fillText(cta, W / 2, 1560);
+    cardFooter(x, W, H, true);
+    return base.cv.toDataURL("image/png");
+  }
+  function shareImgURL(m, story) {
+    var key = JSON.stringify([m.kicker, m.big, m.line, m.lines, m.pips, !!story]);
+    G.imgCache = G.imgCache || {};
+    if (G.imgCache[story ? "s" : "f"] && G.imgCache[story ? "s" : "f"].key === key) return G.imgCache[story ? "s" : "f"].url;
     var url = "";
-    try { url = drawShareImage(m); } catch (e) {}
-    G.imgCache = { key: key, url: url };
+    try { url = drawShareImage(m, story); } catch (e) {}
+    G.imgCache[story ? "s" : "f"] = { key: key, url: url };
     return url;
+  }
+  /* Share a picture through the phone's share sheet (Instagram, WhatsApp...), or save it where that isn't possible */
+  function sharePicture(url, name, text, note) {
+    var file = null;
+    try { file = dataToFile(url, name); } catch (e) {}
+    function save() { var a = document.createElement("a"); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); note("Picture saved. Open Instagram, add it to your story and tag " + IG + "."); }
+    try {
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) navigator.share(text ? { files: [file], text: text } : { files: [file] }).catch(function (e) { if (!e || e.name !== "AbortError") save(); });
+      else save();
+    } catch (e) { save(); }
   }
   function dataToFile(dataUrl, name) {
     var b64 = dataUrl.split(",")[1], bin = atob(b64), arr = new Uint8Array(bin.length), i;
@@ -2043,7 +2129,8 @@ if (typeof module !== "undefined") {
     return '<div class="panel"><h3>Share your result</h3>' +
       (img ? '<img class="share-img" alt="Result card showing ' + esc(m.big) + '" src="' + img + '">' : "") +
       '<div class="row"><button class="btn" data-act="shareNative">Share</button><a class="btn ghost" href="' + wa + '" target="_blank" rel="noopener">WhatsApp</a></div>' +
-      (img ? '<div class="row"><a class="btn ghost" href="' + img + '" download="handball-result.png">Save picture</a></div>' : "") +
+      (img ? '<div class="row"><button class="btn ghost" data-act="shareStory">Instagram Story</button><a class="btn ghost" href="' + img + '" download="handball-result.png">Save picture</a></div>' +
+        '<p class="small muted">For your story, tap Instagram Story, pick Instagram, and tag ' + IG + ".</p>" : "") +
       '<p id="share-msg" class="' + (G.shareMsg ? "ok" : "small muted") + '">' + esc(G.shareMsg || "On a phone, press and hold the picture to save it.") + "</p></div>";
   }
 
@@ -2381,6 +2468,21 @@ if (typeof module !== "undefined") {
       } catch (e) { fail(e); }
     },
 
+    shareStory: function () {
+      var m = shareModel(), url = shareImgURL(m, true);
+      if (!url) return;
+      sharePicture(url, "handball-story.png", "", function (msg) { G.shareMsg = msg; var el = document.getElementById("share-msg"); if (el) { el.className = "ok"; el.textContent = msg; } });
+    },
+    champCard: function () {
+      if (!G.board || !G.board.rows || !G.board.rows.length) return;
+      try { G.champImg = { week: G.week + G.tableWeek, url: drawChampionImage(G.board.rows, G.week + G.tableWeek) }; } catch (e) { G.champImg = null; }
+      render();
+    },
+    shareChamp: function () {
+      if (!G.champImg) return;
+      sharePicture(G.champImg.url, "handball-champion.png", "", function (msg) { G.champMsg = msg; render(); });
+    },
+
     /* weekly */
     openWeekly: function () { G.mode = "weekly"; freshWeek(); G.copied = ""; G.submit = null; go("weeklyHome"); },
     startWeekly: function () {
@@ -2400,7 +2502,7 @@ if (typeof module !== "undefined") {
     },
     retrySubmit: function () { submitWeekly(); render(); },
     openTables: function () { freshWeek(); G.tableWeek = 0; loadBoard(); go("tables"); },
-    tabWeek: function (b) { G.tableWeek = Number(b.getAttribute("data-w")) === -1 ? -1 : 0; loadBoard(); render(); },
+    tabWeek: function (b) { G.champMsg = ""; G.tableWeek = Number(b.getAttribute("data-w")) === -1 ? -1 : 0; loadBoard(); render(); },
     tabSort: function (b) { G.tabSort = b.getAttribute("data-s") === "run" ? "run" : "wins"; render(); },
     reloadBoard: function () { loadBoard(); render(); },
 
