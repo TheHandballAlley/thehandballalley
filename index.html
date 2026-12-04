@@ -2205,7 +2205,7 @@ if (typeof module !== "undefined") {
     }, 90);
   }
   function revealMatch(r) {
-    var done = false, timer = null, gi = 0, pi = 0, y = 0, o = 0, PT = 85, GAP = 550, resumed = false;
+    var done = false, timer = null, gi = 0, pi = 0, y = 0, o = 0, PT = 170, GAP = 1100, resumed = false;
     if (G.cancelReveal) G.cancelReveal();
     if (G.resumeAt && r.games[G.resumeAt.gi]) {
       gi = G.resumeAt.gi; pi = G.resumeAt.pi; resumed = true;
@@ -2256,7 +2256,7 @@ if (typeof module !== "undefined") {
     function tick() {
       if (done) return;
       var g = r.games[gi];
-      if (!g) { timer = setTimeout(finish, 250); return; }
+      if (!g) { timer = setTimeout(finish, 500); return; }
       if (r.partial && gi === r.games.length - 1 && pi >= g.seq.length) { pause(); return; }
       if (!g.seq || pi >= g.seq.length) {
         gi++; pi = 0; y = 0; o = 0; paint();
@@ -2271,7 +2271,7 @@ if (typeof module !== "undefined") {
     }
     if (!document.getElementById("match")) { finish(); return; }
     paint();
-    timer = setTimeout(tick, resumed ? 250 : 400);
+    timer = setTimeout(tick, resumed ? 500 : 800);
   }
   function copyText(t, tag) {
     function ok() { G.copied = tag; var b = document.querySelector('[data-act="' + (tag === "code" ? "copyCode" : "copy") + '"]'); if (b) b.textContent = "Copied"; }
