@@ -1207,6 +1207,8 @@ if (typeof module !== "undefined") {
   function liveStreak(d, day) { return d && (d.lastWinDay === day || d.lastWinDay === day - 1) ? d.streak : 0; }
   function weekRec() { var w = store.get(KEY.week); return w && w.week === G.week ? w : null; }
   function freshWeek() { G.week = weekIndex(Date.now()); }
+  function liveRun(run, wk) { return !!(run && run.week === wk && run.screen !== "final"); }
+  function betterRec(a, b) { return !b || a.w > b.w || (a.w === b.w && a.run > b.run); }
 
   /* ---------- online leaderboard (Cloudflare Worker). Without an address, the game stays on this device. ---------- */
   function api(params) {
@@ -1357,11 +1359,11 @@ if (typeof module !== "undefined") {
     return '<button class="rowcard" data-act="' + act + '"><span class="ic">' + icon + '</span><span class="tx"><b>' + title + "</b><span>" + sub + "</span></span>" + trail + "</button>";
   }
   function homeScreen() {
-    var wr = weekRec(), run = store.get(KEY.run), inProg = run && run.week === G.week && !wr, c = G.career;
+    var wr = weekRec(), run = store.get(KEY.run), inProg = liveRun(run, G.week), c = G.career;
     var dly = G.daily, dToday = dly && dly.today && dly.today.day === G.day, st = liveStreak(dly, G.day);
     var dStatus = (st ? "\ud83d\udd25 " + st + " day streak. " : "") + (dToday ? (dly.today.won ? "Won today. Back tomorrow." : "Lost today. Back tomorrow.") : "New draw every day. Win to build a streak.");
     var cp = G.cph, cStatus = cp && cp.stage === "champ" ? cp.ents[0].name + " \u00b7 " + countyRoundName(cp, cp.ko.length - 1) : "All 32 counties in one knockout draw.";
-    var wkStatus = wr ? "You went " + dash(wr.w, wr.l) + " this week" : inProg ? "Run in progress. Pick it up again." : "Same draw for everyone. Resets Monday.";
+    var wkStatus = inProg ? "Run in progress. Pick it up again." : wr ? "Your best this week: " + dash(wr.w, wr.l) + ". Play again to beat it." : "Same draw for everyone. Resets Monday.";
     var carStatus = c ? "Season " + c.season + " \u00b7 " + GRADES[c.grade].name + " \u00b7 overall " + c.you.ovr : "Start in Junior B and climb to Senior.";
     var lg = G.leg, lgLive = lg && lg.ph.stage !== "done";
     var lgStatus = lgLive ? lg.you.name + " \u00b7 " + (lg.ph.cup ? "Legends Cup" : "Legends League") : "Retired greats only. Knockout or league.";
@@ -1505,21 +1507,23 @@ if (typeof module !== "undefined") {
 
   /* ---------- weekly challenge ---------- */
   function weeklyHome() {
-    var wk = G.week, wr = weekRec(), run = store.get(KEY.run), inProg = run && run.week === wk && !wr;
+    var wk = G.week, wr = weekRec(), run = store.get(KEY.run), inProg = liveRun(run, wk);
     var h = header() + "<div><h2>Weekly challenge</h2><p class=\"muted\">Week of " + weekLabel(wk) + " \u00b7 resets Monday</p></div>";
     if (!API) h += banner("The online leaderboard isn't connected. Your result will be saved on this device only.");
     else if (G.online === false) h += banner("Can't reach the online leaderboard right now. You can still play and send your score later.");
     if (wr) {
-      h += '<div class="panel"><h3>Your result this week</h3><div class="big-rec">' + dash(wr.w, wr.l) + "</div>" +
+      h += '<div class="panel"><h3>Your best this week</h3><div class="big-rec">' + dash(wr.w, wr.l) + "</div>" +
         '<div class="stat"><span>Longest unbeaten run</span><b>' + wr.run + "</b></div>" +
-        (wr.rank ? '<div class="stat"><span>Rank when you finished</span><b>' + ordinal(wr.rank) + "</b></div>" : "") +
-        '<p class="small muted">One attempt a week. The next challenge opens on Monday.</p>' +
-        '<button class="btn" data-act="openTables">See the tables</button></div>';
+        (wr.rank ? '<div class="stat"><span>Rank when you posted it</span><b>' + ordinal(wr.rank) + "</b></div>" : "") +
+        '<div class="stat"><span>Attempts</span><b>' + (wr.tries || 1) + "</b></div>" +
+        '<p class="small muted">Play as often as you like. Only your best result counts on the table.</p>' +
+        '<button class="btn" data-act="startWeekly">' + (inProg ? "Resume your run" : "Play again") + "</button>" +
+        '<button class="btn ghost" data-act="openTables">See the tables</button></div>';
     } else {
       h += '<div class="panel"><ul class="rules">' +
         '<li><span class="tag">1</span><span>Everyone gets the same singles player and doubles partner this week.</span></li>' +
         '<li><span class="tag">2</span><span>Play 8-player singles and doubles leagues, then the championships. That is up to 18 matches.</span></li>' +
-        '<li><span class="tag">3</span><span>One attempt a week. If you close the page, your run is saved and you can carry on.</span></li>' +
+        '<li><span class="tag">3</span><span>Play as often as you like. Your best result of the week goes on the table. If you close the page, your run is saved.</span></li>' +
         '<li><span class="tag">4</span><span>Two tables: most wins, and longest unbeaten run (wins in a row from your first match).</span></li></ul>' +
         (G.profile ? '<div class="stat"><span class="muted">Playing as</span><b>' + esc(G.profile.nick) + '</b></div>' : "") +
         '<button class="btn" data-act="startWeekly">' + (inProg ? "Resume this week's run" : "Start this week's challenge") + "</button>" +
@@ -1528,9 +1532,11 @@ if (typeof module !== "undefined") {
     return h;
   }
   function weeklyFinal() {
-    var r = rec(), wr = weekRec(), run = wr ? wr.run : unbeatenRun([G.sPh, G.dPh]);
+    var r = rec(), wr = weekRec(), run = unbeatenRun([G.sPh, G.dPh]);
     var s = outcome(G.sPh), d = outcome(G.dPh), sub = G.submit, status = "";
-    if (sub) {
+    if (G.improved === false && wr) {
+      status = '<p class="muted">Not better than your best this week (' + dash(wr.w, wr.l) + ", run " + wr.run + "), so your best stays on the table" + (wr.rank ? " at " + ordinal(wr.rank) : "") + ".</p>";
+    } else if (sub) {
       if (sub.state === "pending") status = '<p class="muted">Sending your score\u2026</p>';
       else if (sub.state === "ok") status = '<p class="ok">Score sent' + (sub.rank ? ". You are ranked " + ordinal(sub.rank) + " this week so far." : ".") + "</p>";
       else if (sub.state === "local") status = '<p class="muted">Saved on this device. The online leaderboard isn\'t connected yet.</p>';
@@ -1543,14 +1549,20 @@ if (typeof module !== "undefined") {
       '<div><div class="out-row"><span>Singles (' + esc(G.you.name) + ")</span><span>" + ordinal(s.rank) + " of " + G.sPh.n + " \u00b7 " + esc(s.champ) + "</span></div>" +
       '<div class="out-row"><span>Doubles (' + esc(G.dPh.ents[0].short) + ")</span><span>" + ordinal(d.rank) + " of " + G.dPh.n + " \u00b7 " + esc(d.champ) + "</span></div></div>" +
       status +
-      '<div class="row"><button class="btn" data-act="openTables">See the tables</button><button class="btn ghost" data-act="copy">' + (G.copied === "result" ? "Copied" : "Copy my result") + "</button></div></div>" + sharePanel();
+      '<div class="row"><button class="btn" data-act="startWeekly">Play again</button><button class="btn ghost" data-act="openTables">See the tables</button></div>' +
+      '<button class="btn ghost" data-act="copy">' + (G.copied === "result" ? "Copied" : "Copy my result") + "</button></div>" + sharePanel();
   }
   function finishWeekly() {
-    if (weekRec()) return;
-    var r = rec(), run = unbeatenRun([G.sPh, G.dPh]);
-    store.set(KEY.week, { week: G.week, w: r.w, l: r.l, run: run, submitted: false, rank: null });
-    var list = store.get(KEY.scores) || [];
-    list.push({ week: G.week, nick: G.profile ? G.profile.nick : "You", wins: r.w, losses: r.l, run: run });
+    if (G.weekDone) return;
+    G.weekDone = true;
+    store.del(KEY.run);
+    var r = rec(), att = { w: r.w, l: r.l, run: unbeatenRun([G.sPh, G.dPh]) }, wr = weekRec(), tries = (wr ? wr.tries || 1 : 0) + 1;
+    G.improved = betterRec(att, wr);
+    if (G.improved) store.set(KEY.week, { week: G.week, w: att.w, l: att.l, run: att.run, submitted: false, rank: null, tries: tries });
+    else { wr.tries = tries; store.set(KEY.week, wr); }
+    if (!G.improved) return;
+    var list = (store.get(KEY.scores) || []).filter(function (x) { return x.week !== G.week; });
+    list.push({ week: G.week, nick: G.profile ? G.profile.nick : "You", wins: att.w, losses: att.l, run: att.run });
     store.set(KEY.scores, list.slice(-60));
   }
   function submitWeekly() {
@@ -1956,7 +1968,7 @@ if (typeof module !== "undefined") {
     r = rec();
     [G.sPh, G.dPh].forEach(function (p) { if (p) p.results.forEach(function (x) { pips.push(x.won ? 1 : 0); }); });
     if (G.mode === "weekly") {
-      var wr = weekRec(), run = wr ? wr.run : unbeatenRun([G.sPh, G.dPh]);
+      var run = unbeatenRun([G.sPh, G.dPh]);
       return {
         kicker: "WEEKLY CHALLENGE \u00b7 WEEK OF " + weekLabel(G.week).toUpperCase(), big: dash(r.w, r.l),
         line: r.l === 0 && r.w === 18 ? "A perfect week" : "Longest unbeaten run: " + run,
@@ -2029,7 +2041,7 @@ if (typeof module !== "undefined") {
     if (G.mode === "career" && G.career) store.set(KEY.career, G.career);
     if (G.mode === "county" && G.cph) store.set(KEY.county, G.cph);
     if (G.mode === "legends" && G.leg) store.set(KEY.legends, G.leg);
-    if (G.mode === "weekly" && G.you && G.screen !== "home" && G.screen !== "weeklyHome" && G.screen !== "tables" && G.screen !== "profile") {
+    if (G.mode === "weekly" && G.you && !G.weekDone && G.screen !== "home" && G.screen !== "weeklyHome" && G.screen !== "tables" && G.screen !== "profile") {
       store.set(KEY.run, { week: G.week, screen: G.screen, you: G.you, partner: G.partner, sPh: G.sPh, dPh: G.dPh, phKey: G.ph && G.dPh && G.ph === G.dPh ? "d" : "s" });
     }
   }
@@ -2363,12 +2375,15 @@ if (typeof module !== "undefined") {
     startWeekly: function () {
       if (!G.profile) { G.after = "weekly"; acts.profile(); return; }
       var run = store.get(KEY.run);
-      if (run && run.week === G.week && !weekRec()) {
+      G.submit = null; G.improved = undefined;
+      if (liveRun(run, G.week)) {
+        G.weekDone = false;
         G.you = run.you; G.partner = run.partner; G.sPh = run.sPh; G.dPh = run.dPh; G.ph = run.phKey === "d" ? run.dPh : run.sPh; G.drawn = true;
         G.screen = run.screen === "final" ? "final" : run.screen; G.last = null; render(); window.scrollTo(0, 0);
         return;
       }
       var d = weeklyDraw(G.week);
+      store.del(KEY.run); G.weekDone = false;
       G.you = d.you; G.partner = d.partner; G.sPh = null; G.dPh = null; G.ph = null; G.drawn = true;
       go("draw1");
     },
