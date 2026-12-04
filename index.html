@@ -609,12 +609,13 @@ function shotKind(y) { return y < 0 ? "skip" : y < 1.5 ? "kill" : y < 4 ? "low" 
 function shotScatter(ovr, hard) { return clamp(1.0 + (88 - ovr) * 0.05 + (hard ? 0.9 : 0), 0.5, 2.6); }
 /* Where the ball comes down after the front wall: it carries on across the court, low shots land short, high ones deep */
 function shotLand(tx, kind, hitX) {
-  var lz = { kill: 7 + Math.random() * 4, low: 13 + Math.random() * 6, mid: 21 + Math.random() * 7, high: 30 + Math.random() * 5 }[kind] || 20;
+  var lz = { kill: 7 + Math.random() * 4, low: 13 + Math.random() * 6, mid: 21 + Math.random() * 7, high: 30 + Math.random() * 5, roof: 33 + Math.random() * 4 }[kind] || 20;
   return { x: clamp(tx + (tx - hitX) * 0.6, -8.5, 8.5), z: lz };
 }
 /* Chance the player at pos gets the ball back */
-function shotReturnChance(kind, land, pos, hitter, receiver) {
-  var p = { kill: 0.62, low: 0.8, mid: 0.93, high: 0.95 }[kind];
+function shotReturnChance(kind, land, pos, hitter, receiver, via) {
+  var p = { kill: 0.62, low: 0.8, mid: 0.93, high: 0.95, roof: 0.93 }[kind];
+  if (via === "side" && (kind === "kill" || kind === "low")) p -= 0.08; /* a low pinch off the side wall is nasty to reach */
   p -= 0.008 * Math.hypot(land.x - pos.x, land.z - pos.z);
   if ((shotWeak(receiver) === "L") === (land.x < 0)) p -= 0.06;
   p += (receiver.ovr - hitter.ovr) * 0.008;
@@ -622,8 +623,10 @@ function shotReturnChance(kind, land, pos, hitter, receiver) {
 }
 /* The opponent's shot back at you: sometimes a winner, sometimes a hard ball that makes your next shot less accurate */
 function shotAi(opp, you, yourKind) {
-  var w = clamp(0.17 + (opp.ovr - you.ovr) * 0.006 + (yourKind === "mid" || yourKind === "high" ? 0.12 : 0), 0.05, 0.45);
-  var winner = Math.random() < w, hard = winner || Math.random() < clamp(0.45 + (opp.ovr - you.ovr) * 0.005, 0.2, 0.7);
+  /* a roof shot pins them deep: fewer winners and fewer hard balls back at you */
+  var roof = yourKind === "roof";
+  var w = clamp(0.17 + (opp.ovr - you.ovr) * 0.006 + (yourKind === "mid" || yourKind === "high" ? 0.12 : 0) - (roof ? 0.07 : 0), 0.05, 0.45);
+  var winner = Math.random() < w, hard = winner || Math.random() < clamp(0.45 + (opp.ovr - you.ovr) * 0.005 - (roof ? 0.2 : 0), 0.1, 0.7);
   return { winner: winner, hard: hard, tx: (Math.random() * 2 - 1) * 8, ty: winner ? 0.6 + Math.random() * 0.8 : hard ? 1.5 + Math.random() * 2.5 : 4 + Math.random() * 10 };
 }
 function shotAce(opp, you) { return Math.random() < clamp(0.04 + (opp.ovr - you.ovr) * 0.003, 0.02, 0.12); }
@@ -2298,9 +2301,9 @@ if (typeof module !== "undefined") {
     var S = G.shot, best = store.get(KEY.shotBest) || 0, live = S && !S.over;
     var h = header() + '<div><h2>Shot Maker</h2><p class="muted">Real rallies on a four-wall court. You aim every shot. Five opponents, each a game to ' + SHOT_TO + ".</p></div>";
     h += '<div class="panel"><ul class="rules">' +
-      '<li><span class="tag">1</span><span>When the ball comes to you, draw a line from your player to the spot on the front wall you want to hit.</span></li>' +
+      '<li><span class="tag">1</span><span>When the ball comes to you, the view zooms in. Draw a line to where you want to hit: the front wall, a side wall first, or the roof first. You have a 2-second shot clock, so be quick.</span></li>' +
       '<li><span class="tag">2</span><span>Your opponent tries to return it. If they do, the rally goes on and you aim again.</span></li>' +
-      '<li><span class="tag">3</span><span>Low shots are hard to return but risky: draw onto the floor and the ball skips. Aim away from your opponent and at their weaker hand.</span></li>' +
+      '<li><span class="tag">3</span><span>Low shots are hard to return but risky: draw onto the floor and the ball skips. A low pinch off the side wall is even harder to reach. A roof shot is safe and pushes them deep. Aim away from your opponent and at their weaker hand.</span></li>' +
       '<li><span class="tag">4</span><span>Only the server scores. Win the rally on their serve and the serve is yours. First to ' + SHOT_TO + " wins.</span></li>" +
       '<li><span class="tag">5</span><span>Opponents get tougher. The last one is the best player in the game. Your player\'s rating decides how accurate you are.</span></li></ul>' +
       '<div class="stat"><span>Best run</span><b>' + best + " of " + SHOT_OPPS + " beaten</b></div>" +
@@ -2348,12 +2351,32 @@ if (typeof module !== "undefined") {
     var S = G.shot, W = cv.clientWidth || 360, H = Math.round(W * 1.12), dpr = window.devicePixelRatio || 1;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
     var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    SM = { cv: cv, x: ctx, W: W, H: H, f: 0.9 * W, cx: W / 2, hor: 0.4 * W, q: [], phase: "wait", path: null, hard: false,
+    SM = { cv: cv, x: ctx, W: W, H: H, f: 0.9 * W, cx: W / 2, hor: 0.4 * W, f0: 0.9 * W, hor0: 0.4 * W, f1: 1.55 * W, hor1: 0.42 * H + 0.062 * W, q: [], phase: "wait", path: null, hard: false,
       you: { x: 2, z: 29, sw: 0 }, opp: { x: -2, z: 18, sw: 0 }, ball: null, run: false };
     smStartRally();
   }
   function P(x, y, z) { var d = CAMZ - z; return [SM.cx + SM.f * x / d, SM.hor - SM.f * (y - CAMY) / d, SM.f / d]; }
   function toWall(sx, sy) { return { x: (sx - SM.cx) * CAMZ / SM.f, y: CAMY + (SM.hor - sy) * CAMZ / SM.f }; }
+  /* What the finger points at: follow the line of sight from the camera to the first surface it meets */
+  function aimAt(sx, sy) {
+    var dx = (sx - SM.cx) / SM.f, dy = (SM.hor - sy) / SM.f, hits = [];
+    var w = toWall(sx, sy); if (Math.abs(w.x) <= 10 && w.y >= 0 && w.y <= 20) hits.push({ type: "front", x: w.x, y: w.y, z: 0 });
+    if (dx) { var ds = 10 / Math.abs(dx), zs = CAMZ - ds, ys = CAMY + dy * ds; if (zs >= 0 && zs <= CDEEP && ys >= 0 && ys <= 20) hits.push({ type: "side", x: dx > 0 ? 10 : -10, y: ys, z: zs }); }
+    if (dy > 0) { var dc = (20 - CAMY) / dy, zc = CAMZ - dc, xc = dx * dc; if (zc >= 0 && zc <= CDEEP && Math.abs(xc) <= 10) hits.push({ type: "roof", x: xc, y: 20, z: zc }); }
+    if (dy < 0) { var df = CAMY / -dy, zf = CAMZ - df, xf = dx * df; if (zf >= 0 && zf <= CDEEP && Math.abs(xf) <= 10) hits.push({ type: "floor", x: xf, y: 0, z: zf }); }
+    hits.sort(function (a, b) { return b.z - a.z; });
+    return hits[0] || { type: "front", x: clamp(w.x, -9.5, 9.5), y: clamp(w.y, -1, 19.5), z: 0 };
+  }
+  /* Where a ball hit at surface point h ends up on the front wall, after bouncing off a side wall or the roof */
+  function frontFrom(h, from) {
+    if (h.type === "front" || h.type === "floor") return { x: h.x, y: h.type === "floor" ? -1 : h.y };
+    var d = [h.x - from[0], h.y - from[1], h.z - from[2]];
+    if (d[2] >= -0.5) return h.type === "side" ? { x: h.x * 0.9, y: Math.max(0.3, h.y * 0.7) } : { x: h.x * 0.6, y: 16 };
+    var t = h.z / -d[2];
+    if (h.type === "side") return { x: clamp(h.x - d[0] * t, -9.7, 9.7), y: h.y + d[1] * t * 0.6 };
+    return { x: clamp(h.x + d[0] * t, -9.5, 9.5), y: clamp(20 - d[1] * t, 9, 19.5) };
+  }
+  function camTo(zoom, ms) { SM.cam = { f0: SM.f, h0: SM.hor, f1: zoom ? SM.f1 : SM.f0, h1: zoom ? SM.hor1 : SM.hor0, t0: performance.now(), dur: SPEED(ms) }; smKick(); }
   function poly(pts, fill) { var x = SM.x; x.beginPath(); pts.forEach(function (p, i) { var q = P(p[0], p[1], p[2]); if (i) x.lineTo(q[0], q[1]); else x.moveTo(q[0], q[1]); }); x.closePath(); x.fillStyle = fill; x.fill(); }
   function line3(a, b, col, w, dash) { var x = SM.x, p = P(a[0], a[1], a[2]), q = P(b[0], b[1], b[2]); x.save(); x.strokeStyle = col; x.lineWidth = w; if (dash) x.setLineDash(dash); x.beginPath(); x.moveTo(p[0], p[1]); x.lineTo(q[0], q[1]); x.stroke(); x.restore(); }
   function smDraw() {
@@ -2375,13 +2398,21 @@ if (typeof module !== "undefined") {
     x.fillStyle = "#253a2e"; x.textAlign = "center"; x.font = "700 " + Math.round(1.25 * c[2]) + 'px "Barlow Condensed","Arial Narrow",sans-serif';
     var t = P(0, 8.2, 0); x.fillText("THE HANDBALL ALLEY", t[0], t[1]);
     ["rgba(0,0,0,0.10)"].forEach(function (col) { line3([-10, 0, 0], [-10, 20, 0], col, 1.5); line3([10, 0, 0], [10, 20, 0], col, 1.5); line3([-10, 20, 0], [10, 20, 0], col, 1.5); line3([-10, 0, 0], [10, 0, 0], "rgba(0,0,0,0.18)", 1.5); });
-    if (SM.target) { var tg = P(SM.target.x, Math.max(0, SM.target.y), 0); x.strokeStyle = SM.target.y < 0 ? "#c0392b" : "#cc4d3b"; x.lineWidth = 3; x.beginPath(); x.arc(tg[0], tg[1], 0.9 * tg[2], 0, 7); x.stroke(); }
+    if (SM.target) { var tg = P(SM.target.x, Math.max(0, SM.target.y), SM.target.z || 0); x.strokeStyle = SM.target.type === "floor" ? "#7a1f14" : "#cc4d3b"; x.lineWidth = 3; x.beginPath(); x.arc(tg[0], tg[1], Math.max(6, 0.9 * tg[2]), 0, 7); x.stroke();
+      if (SM.target.type !== "front") { x.fillStyle = "#13261b"; x.font = '700 13px Barlow,Arial,sans-serif'; x.textAlign = "center"; x.fillText({ side: "SIDE WALL", roof: "ROOF", floor: "FLOOR" }[SM.target.type], clamp(tg[0], 44, W - 44), Math.max(46, tg[1] - Math.max(10, tg[2]) - 4)); } }
     /* people and ball, furthest first */
     var items = [{ z: SM.opp.z, d: function () { figure(SM.opp, "#1f4d33", "#13261b"); } }, { z: SM.you.z, d: function () { figure(SM.you, "#d9503a", "#1d1d1d"); } }];
     if (SM.ball) items.push({ z: SM.ball.z, d: drawBall });
     items.sort(function (a, b) { return a.z - b.z; }).forEach(function (it) { it.d(); });
+    if (SM.phase === "aim" && SM.clock) {
+      var left = Math.max(0, 1 - (performance.now() - SM.clock) / SHOT_CLOCK);
+      x.fillStyle = "rgba(10,18,13,0.55)"; x.fillRect(0, 0, W, 30);
+      x.fillStyle = left > 0.5 ? "#5fd08f" : left > 0.25 ? "#ffd27a" : "#e2604a"; x.fillRect(0, 0, W * left, 6);
+      x.fillStyle = "#f0eee4"; x.textAlign = "center"; x.font = '700 15px Barlow,Arial,sans-serif';
+      x.fillText("SHOT CLOCK " + (left * SHOT_CLOCK / 1000).toFixed(1), W / 2, 22);
+    }
     if (SM.path && SM.target && SM.ball) {
-      var bp = P(SM.ball.x, SM.ball.y, SM.ball.z), tp = P(SM.target.x, Math.max(0, SM.target.y), 0);
+      var bp = P(SM.ball.x, SM.ball.y, SM.ball.z), tp = P(SM.target.x, Math.max(0, SM.target.y), SM.target.z || 0);
       x.save(); x.setLineDash([6, 7]); x.strokeStyle = "rgba(204,77,59,0.85)"; x.lineWidth = 2.5; x.beginPath(); x.moveTo(bp[0], bp[1]); x.lineTo(tp[0], tp[1]); x.stroke(); x.restore();
     }
     if (SM.path && SM.path.length > 1) {
@@ -2412,6 +2443,12 @@ if (typeof module !== "undefined") {
   function smLoop() {
     if (!SM || !document.body.contains(SM.cv)) { SM = SM && !document.body.contains(SM.cv) ? null : SM; return; }
     var now = performance.now(), st = SM.q[0];
+    if (SM.cam) { var ct = Math.min(1, (now - SM.cam.t0) / SM.cam.dur), ce = ct < 0.5 ? 2 * ct * ct : 1 - Math.pow(-2 * ct + 2, 2) / 2;
+      SM.f = SM.cam.f0 + (SM.cam.f1 - SM.cam.f0) * ce; SM.hor = SM.cam.h0 + (SM.cam.h1 - SM.cam.h0) * ce; if (ct >= 1) SM.cam = null; }
+    if (SM.phase === "aim" && SM.clock && now - SM.clock >= SHOT_CLOCK) {
+      if (SM.drag && SM.last) { SM.drag = false; smShoot(SM.last[0], SM.last[1]); }
+      else { SM.phase = "fly"; SM.path = null; SM.target = null; camTo(false, 300); msg("Too slow. The shot clock ran out."); smRallyEnd(false, "Shot clock"); }
+    }
     if (st) {
       if (!st.t0) st.t0 = now;
       var t = Math.min(1, (now - st.t0) / st.dur);
@@ -2419,7 +2456,7 @@ if (typeof module !== "undefined") {
       if (t >= 1) { SM.q.shift(); if (st.done) st.done(); }
     }
     smDraw();
-    if (SM && (SM.q.length || SM.phase === "aim")) requestAnimationFrame(smLoop); else if (SM) SM.run = false;
+    if (SM && (SM.q.length || SM.phase === "aim" || SM.cam)) requestAnimationFrame(smLoop); else if (SM) SM.run = false;
   }
   function smKick() { if (SM && !SM.run) { SM.run = true; requestAnimationFrame(smLoop); } }
   function SPEED(ms) { return reduce ? ms * 0.5 : ms; }
@@ -2447,11 +2484,16 @@ if (typeof module !== "undefined") {
   /* ---- a rally ---- */
   function smStartRally() {
     var S = G.shot, g = S.game;
-    SM.target = null; SM.path = null; SM.hard = false;
+    SM.target = null; SM.path = null; SM.hard = false; SM.clock = 0;
+    if (SM.f !== SM.f0) camTo(false, 250);
     if (g.srv === 0) { SM.you.x = 1; SM.you.z = 17.5; SM.opp.x = -2; SM.opp.z = 31; SM.ball = { x: 1.9, y: 3.2, z: 17.5 }; smAim("Your serve. Draw a line to the front wall."); }
     else { SM.opp.x = -1; SM.opp.z = 17.5; SM.you.x = 2; SM.you.z = 31; SM.ball = { x: -0.1, y: 3.2, z: 17.5 }; msg("Their serve."); smDraw(); pause(700, smAiServe); }
   }
-  function smAim(text) { SM.phase = "aim"; msg(text); smKick(); }
+  var SHOT_CLOCK = 2000;
+  function smAim(text) {
+    SM.phase = "zoom"; SM.clock = 0; msg(text); camTo(true, 320);
+    pause(330, function () { SM.phase = "aim"; SM.clock = performance.now(); });
+  }
   function smAiServe() {
     var S = G.shot, opp = S.opps[S.idx], you = S.you, ace = shotAce(opp, you), tx = (Math.random() * 2 - 1) * 7, ty = 6 + Math.random() * 6;
     var land = { x: clamp(SM.you.x + (Math.random() * 2 - 1) * (ace ? 7 : 3), -8.5, 8.5), z: 29 + Math.random() * 4 };
@@ -2472,29 +2514,31 @@ if (typeof module !== "undefined") {
   }
   /* you release the line at screen point (sx, sy) */
   function smShoot(sx, sy) {
-    var S = G.shot, opp = S.opps[S.idx], you = S.you, w = toWall(sx, sy), note = "";
-    SM.phase = "fly"; SM.path = null;
-    if (Math.abs(w.x) > 10) { w.x = clamp(w.x, -9.6, 9.6); note = "Off the side wall. "; }
-    if (w.y > 20) { w.y = 19.5; note = "Off the ceiling. "; }
-    SM.target = { x: w.x, y: w.y };
-    var sd = shotScatter(you.ovr, SM.hard), ax = clamp(w.x + gauss() * sd, -9.7, 9.7), ay = Math.min(19.6, w.y + gauss() * sd * 0.8);
-    var kind = shotKind(ay), from = hand(SM.you);
+    var S = G.shot, opp = S.opps[S.idx], you = S.you, from = hand(SM.you), h = aimAt(sx, sy), fw = frontFrom(h, from);
+    SM.phase = "fly"; SM.path = null; SM.clock = 0; camTo(false, 380);
+    var via = h.type === "side" ? [h.x, h.y, h.z] : h.type === "roof" ? [h.x, 20, h.z] : null;
+    var sd = shotScatter(you.ovr, SM.hard), ax = clamp(fw.x + gauss() * sd, -9.7, 9.7), ay = Math.min(19.6, fw.y + gauss() * sd * 0.8);
+    var kind = h.type === "floor" ? "skip" : h.type === "roof" ? (ay < 0 ? "skip" : "roof") : shotKind(ay);
+    var note = h.type === "side" ? "Off the side wall. " : h.type === "roof" ? "Roof shot. " : "";
+    SM.target = null;
     swing(SM.you);
     if (kind === "skip") {
-      var fz = Math.max(1, Math.min(6, SM.you.z * 0.2));
-      fly(from, [ax, 0, fz], 380, 0, null, function () { fly([ax, 0, fz], [ax, 0.6, 0], 160, 0.4, null, function () {
+      var fz = h.type === "floor" ? clamp(h.z, 1, 30) : Math.max(1, Math.min(6, SM.you.z * 0.2)), fx = h.type === "floor" ? h.x : ax;
+      fly(from, [fx, 0, fz], 380, 0, null, function () { fly([fx, 0, fz], [fx, 0.6, Math.max(0, fz - 4)], 160, 0.4, null, function () {
         msg("Into the floor first."); smRallyEnd(false, "Skip");
       }); });
       return;
     }
-    var land = shotLand(ax, kind, SM.you.x), back = Math.random() < shotReturnChance(kind, land, SM.opp, you, opp);
+    var land = shotLand(ax, kind, SM.you.x), back = Math.random() < shotReturnChance(kind, land, SM.opp, you, opp, h.type);
     var reach = back ? { x: land.x + 0.9, z: land.z + 0.6 } : { x: SM.opp.x + (land.x - SM.opp.x) * 0.55, z: SM.opp.z + (land.z - SM.opp.z) * 0.55 };
-    var hit = { kill: "Kill shot! ", low: "Low and hard. ", mid: "", high: "High and deep. " }[kind];
-    fly(from, [ax, Math.max(0.25, ay), 0], 420, 0, null, function () {
-      fly([ax, Math.max(0.25, ay), 0], [land.x, 0, land.z], 360 + land.z * 9, kind === "high" ? 9 : kind === "mid" ? 4 : 1.2,
+    var hit = { kill: "Kill shot! ", low: "Low and hard. ", mid: "", high: "High and deep. ", roof: "" }[kind];
+    var wallPt = [ax, Math.max(0.25, ay), 0];
+    function toWallThen(done) { if (via) fly(from, via, 300, 0, null, function () { fly(via, wallPt, 260, 0, null, done); }); else fly(from, wallPt, 420, 0, null, done); }
+    toWallThen(function () {
+      fly(wallPt, [land.x, 0, land.z], 360 + land.z * 9, kind === "high" || kind === "roof" ? 9 : kind === "mid" ? 4 : 1.2,
         [{ p: SM.opp, x: reach.x, z: reach.z }, { p: SM.you, x: clamp(SM.you.x * 0.5, -6, 6), z: 26 }], function () {
           if (!back) {
-            fly([land.x, 0, land.z], [land.x * 1.15, kind === "kill" ? 0.3 : 2, 44], 420, kind === "kill" ? 0.2 : 1.5, null, function () { msg(note + hit + "They couldn't get it."); smRallyEnd(true, kind === "kill" ? "Kill shot" : "Winner"); });
+            fly([land.x, 0, land.z], [land.x * 1.15, kind === "kill" ? 0.3 : 2, 44], 420, kind === "kill" ? 0.2 : 1.5, null, function () { msg(note + hit + "They couldn't get it."); smRallyEnd(true, kind === "kill" ? "Kill shot" : h.type === "side" ? "Pinch" : h.type === "roof" ? "Roof shot" : "Winner"); });
           } else {
             fly([land.x, 0, land.z], [SM.opp.x + 0.9, 3.2, SM.opp.z], 200, 1.5, null, function () { msg(note + hit + "Returned."); smAiShot(kind); });
           }
@@ -2544,16 +2588,15 @@ if (typeof module !== "undefined") {
     document.addEventListener("pointerdown", function (e) {
       if (!SM || SM.phase !== "aim" || e.target !== SM.cv) return;
       e.preventDefault(); try { SM.cv.setPointerCapture(e.pointerId); } catch (x) {}
-      SM.path = [pt(e)]; SM.drag = true;
-      var w = toWall(SM.path[0][0], SM.path[0][1]); SM.target = { x: clamp(w.x, -10, 10), y: Math.min(20, w.y) };
+      SM.path = [pt(e)]; SM.drag = true; SM.last = SM.path[0]; SM.target = aimAt(SM.last[0], SM.last[1]);
     });
     document.addEventListener("pointermove", function (e) {
       if (!SM || !SM.drag) return;
-      var p = pt(e); SM.path.push(p); var w = toWall(p[0], p[1]); SM.target = { x: clamp(w.x, -10, 10), y: Math.min(20, w.y) };
+      var p = pt(e); SM.path.push(p); SM.last = p; SM.target = aimAt(p[0], p[1]);
     });
     document.addEventListener("pointerup", function (e) {
       if (!SM || !SM.drag) return;
-      SM.drag = false; var p = pt(e); smShoot(p[0], p[1]);
+      SM.drag = false; if (SM.phase !== "aim") return; var p = pt(e); smShoot(p[0], p[1]);
     });
     document.addEventListener("pointercancel", function () { if (SM) { SM.drag = false; SM.path = null; } });
   })();
