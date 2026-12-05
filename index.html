@@ -248,7 +248,7 @@ a.btn { display: flex; align-items: center; justify-content: center; text-decora
 .killwall { position: relative; height: 240px; border-radius: 12px; background: linear-gradient(180deg, #e9e5d8, #cfc9b8); overflow: hidden; cursor: pointer; touch-action: manipulation; }
 .killwall .band { position: absolute; left: 0; right: 0; background: rgba(226, 96, 74, 0.55); border-top: 2px solid #c4452f; border-bottom: 2px solid #c4452f; }
 .killwall .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 10%; background: #253a2e; }
-.killwall .ball { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #13261b; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.killwall .ball { position: absolute; left: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: #5882b0; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
 .shotmsg { text-align: center; font-weight: 600; min-height: 1.5em; margin: 0; }
 .smbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
 .smbar .sc { font-family: var(--f-display); font-size: 34px; font-weight: 700; display: flex; gap: 8px; }
@@ -298,6 +298,7 @@ h3.sub { margin: 14px 0 8px; }
 .btn.big { font-size: 20px; min-height: 60px; border-radius: 14px; }
 .sec { font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
 .rowcard { appearance: none; width: 100%; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 14px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 18px; padding: 14px 16px; font: inherit; }
+.rowcard.soon { cursor: default; opacity: .6; }
 .rowcard:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .rowcard .ic { flex: 0 0 52px; height: 52px; display: grid; place-items: center; font-size: 26px; border-radius: 14px; background: linear-gradient(160deg, #1d3326, #0e1912); border: 1px solid var(--line); color: var(--ink); }
 .ico { display: inline-block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
@@ -1543,6 +1544,7 @@ if (typeof module !== "undefined") {
     daily: '<path d="M12 2.6c.7 3.1 5.2 5.3 5.2 10.4A5.2 5.2 0 0 1 12 18.2 5.2 5.2 0 0 1 6.8 13c0-2.4 1.2-3.9 2.3-5 .2 1.6 1 2.6 2.1 2.9C10.9 8.5 10.9 5.5 12 2.6z"/><path class="a" d="M12 10.9c1.5 1.5 2.4 2.6 2.4 3.9a2.4 2.4 0 0 1-4.8 0c0-1.3.9-2.4 2.4-3.9z"/><path d="M7 21.2h10"/>',
     weekly: '<path d="M7 3.8h10v4.7a5 5 0 0 1-10 0z"/><path d="M7 5.8H4.4v1.3a3.1 3.1 0 0 0 3 3.1M17 5.8h2.6v1.3a3.1 3.1 0 0 1-3 3.1"/><path d="M12 13.5v3.3M9.4 16.8h5.2v3.4H9.4zM8 20.2h8"/><path class="a" d="M12.00 5.70 L12.50 6.91 L13.81 7.01 L12.81 7.86 L13.12 9.14 L12.00 8.45 L10.88 9.14 L11.19 7.86 L10.19 7.01 L11.50 6.91Z"/>',
     county: '<path d="M3 4.5h5v5H3M3 14.5h5v5H3M8 7h3.5v10H8M11.5 12h4.5"/><circle class="a" cx="19" cy="12" r="2.6"/>',
+    onewall: '<path d="M6 3.5h12v13H6z"/><path d="M3 20.5h18" opacity=".5"/><circle class="a" cx="12" cy="10" r="2.4"/>',
     shot: '<path d="M3.5 20.5 8 6.5M20.5 20.5 16 6.5M8 6.5h8v8.5H8z"/><path d="M3.5 20.5h17" opacity=".5"/><circle class="a" cx="12" cy="11" r="2.4"/><circle cx="12" cy="11" r=".7" class="c"/>',
     legends: '<path d="M12.00 6.10 L13.35 9.44 L16.95 9.69 L14.19 12.01 L15.06 15.51 L12.00 13.60 L8.94 15.51 L9.81 12.01 L7.05 9.69 L10.65 9.44Z" class="a"/><path d="M6.2 5.5a8.6 8.6 0 0 0 2.4 14.2M17.8 5.5a8.6 8.6 0 0 1-2.4 14.2"/><path d="M5.3 9.2 3.6 8.4M5 13.1l-1.8.2M6.4 16.6l-1.6 1M18.7 9.2l1.7-.8M19 13.1l1.8.2M17.6 16.6l1.6 1"/>',
     career: '<path d="M3 20.5h5v-5h5v-5h5V6"/><path class="s" d="M14.5 3.5H20V9M20 3.5l-6.2 6.2"/>',
@@ -1592,6 +1594,7 @@ if (typeof module !== "undefined") {
       rowCard("openCounty", icon("county", 28), "County Championship", esc(cStatus), cp && cp.stage === "champ" ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
       rowCard("openShot", icon("shot", 28), "Shot Maker", esc(G.shot && !G.shot.over ? "Run in progress: opponent " + (G.shot.idx + 1) + " of " + SHOT_OPPS + "." : "Real rallies. You aim every shot. Beat five opponents."), G.shot && !G.shot.over ? '<span class="pill">Resume</span>' : '<span class="pill">New</span>') +
       rowCard("openLegends", icon("legends", 28), "Legends Only", esc(lgStatus), lgLive ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
+      '<div class="rowcard soon" aria-disabled="true"><span class="ic">' + icon("onewall", 28) + '</span><span class="tx"><b>One Wall</b><span>On its way.</span></span><span class="pill">Coming soon</span></div>' +
       rowCard("openCareer", icon("career", 28), "Career", esc(carStatus), c ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
       '<div class="sec">Play with mates</div>' +
       rowCard("openTables", icon("tables", 28), "Weekly tables", "Most wins and longest unbeaten run.", '<span class="arrow">\u203a</span>') +
@@ -2605,12 +2608,12 @@ if (typeof module !== "undefined") {
     x.fillStyle = "rgba(0,0,0," + (0.08 + 0.25 * near).toFixed(3) + ")"; x.beginPath(); x.ellipse(sh[0], sh[1], r * (0.6 + 0.6 * near), r * (0.22 + 0.2 * near), 0, 0, 7); x.fill();
     (SM.trail || []).forEach(function (t, i, arr) {
       var k = (i + 1) / (arr.length + 1);
-      x.fillStyle = "rgba(28,43,69," + (0.28 * k).toFixed(3) + ")"; x.beginPath(); x.arc(t[0], t[1], t[2] * (0.45 + 0.5 * k), 0, 7); x.fill();
+      x.fillStyle = "rgba(88,130,176," + (0.32 * k).toFixed(3) + ")"; x.beginPath(); x.arc(t[0], t[1], t[2] * (0.45 + 0.5 * k), 0, 7); x.fill();
     });
     var sq = SM.squash && now - SM.squash < 110 ? 1 - (now - SM.squash) / 110 : 0;
     r *= SM.ballScale || 1;
     x.save(); x.translate(p[0], p[1]); x.scale(1 + 0.45 * sq, 1 - 0.35 * sq);
-    x.fillStyle = "#1c2b45"; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
+    x.fillStyle = "#5882b0"; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
     x.fillStyle = "rgba(255,255,255,0.45)"; x.beginPath(); x.arc(-r * 0.3, -r * 0.3, r * 0.35, 0, 7); x.fill();
     x.restore();
   }
