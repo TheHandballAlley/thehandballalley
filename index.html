@@ -2451,7 +2451,8 @@ if (typeof module !== "undefined") {
     [-3.33, 3.33].forEach(function (jx) { line3([jx, 0, D], [jx, 20, D], "rgba(255,255,255,0.4)", 2); });
     x.strokeStyle = "rgba(0,0,0,0.18)"; x.lineWidth = 1.5; x.strokeRect(gx, gy, gw, gh);
     drawFx();
-    var items = [{ z: SM.opp.z, d: function () { figure(SM.opp, SM.kits.opp); } }, { z: SM.you.z, d: function () { figure(SM.you, SM.kits.you); } }];
+    /* this view is through your eyes, so only the opponent is shown */
+    var items = [{ z: SM.opp.z, d: function () { figure(SM.opp, SM.kits.opp); } }];
     if (SM.ball) items.push({ z: SM.ball.z, d: drawBall });
     items.sort(function (a, b) { return b.z - a.z; }).forEach(function (it) { it.d(); });
     if (SM.phase === "bw" && SM.clock) {
