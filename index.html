@@ -1743,9 +1743,9 @@ if (typeof module !== "undefined") {
       rowCard("openDaily", icon("daily", 28), "Daily draw", esc(dStatus), dToday ? '<span class="arrow">\u203a</span>' : '<span class="pill">Play</span>') +
       '<div class="sec">Game modes</div>' +
       rowCard("openRoad", icon("road", 28), "The Brady Years", esc(roadHomeStatus()), roadCurrent() > 0 && roadCurrent() < ROAD.length ? '<span class="pill">Resume</span>' : roadCurrent() >= ROAD.length ? '<span class="arrow">\u203a</span>' : '<span class="pill">New</span>') +
+      rowCard("openShot", icon("shot", 28), "Shot Maker", esc(G.shot && !G.shot.over ? "Run in progress: opponent " + (G.shot.idx + 1) + " of " + SHOT_OPPS + "." : "Real rallies. You aim every shot. Beat five opponents."), G.shot && !G.shot.over ? '<span class="pill">Resume</span>' : '<span class="pill">New</span>') +
       rowCard("openWeekly", icon("weekly", 28), "Weekly challenge", esc(wkStatus), wr ? '<span class="arrow">\u203a</span>' : '<span class="pill">' + (inProg ? "Resume" : "Play") + "</span>") + champLine() +
       rowCard("openCounty", icon("county", 28), "County Championship", esc(cStatus), cp && cp.stage === "champ" ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
-      rowCard("openShot", icon("shot", 28), "Shot Maker", esc(G.shot && !G.shot.over ? "Run in progress: opponent " + (G.shot.idx + 1) + " of " + SHOT_OPPS + "." : "Real rallies. You aim every shot. Beat five opponents."), G.shot && !G.shot.over ? '<span class="pill">Resume</span>' : '<span class="pill">New</span>') +
       rowCard("openLegends", icon("legends", 28), "Legends Only", esc(lgStatus), lgLive ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
       '<div class="rowcard soon" aria-disabled="true"><span class="ic">' + icon("onewall", 28) + '</span><span class="tx"><b>One Wall</b><span>On its way.</span></span><span class="pill">Coming soon</span></div>' +
       rowCard("openCareer", icon("career", 28), "Career", esc(carStatus), c ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
