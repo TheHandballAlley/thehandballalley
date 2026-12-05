@@ -2324,7 +2324,7 @@ if (typeof module !== "undefined") {
     h += '<div class="panel"><ul class="rules">' +
       '<li><span class="tag">1</span><span>When the ball comes to you, the view zooms in. Draw a line to where you want to hit: the front wall, a side wall first, or the roof first. You have a 2-second shot clock, so be quick. Every few points, during a rally on your serve, you get a corner kill chance: 5 seconds to hit a target in the corner and win the point. It never comes on the serve itself.</span></li>' +
       '<li><span class="tag">2</span><span>Your opponent tries to return it. If they do, the rally goes on and you aim again.</span></li>' +
-      '<li><span class="tag">3</span><span>Low shots are hard to return but risky: draw onto the floor and the ball skips. A low pinch off the side wall is even harder to reach. A roof shot is safe and pushes them deep. Aim away from your opponent and at their weaker hand.</span></li>' +
+      '<li><span class="tag">3</span><span>Low shots are hard to return but risky: draw onto the floor and the ball skips. A low pinch off the side wall is even harder to reach. A roof shot is safe and pushes them deep. Every couple of rallies the ball carries off the back wall towards you: tap it within 2 seconds to play it back. The later you take it, the better the return. Aim away from your opponent and at their weaker hand.</span></li>' +
       '<li><span class="tag">4</span><span>Only the server scores. Win the rally on their serve and the serve is yours. First to ' + SHOT_TO + " wins.</span></li>" +
       '<li><span class="tag">5</span><span>Opponents get tougher. The last one is the best player in the game. Your player\'s rating decides how accurate you are.</span></li></ul>' +
       '<div class="stat"><span>Best run</span><b>' + best + " of " + SHOT_OPPS + " beaten</b></div>" +
@@ -2373,7 +2373,7 @@ if (typeof module !== "undefined") {
     cv.width = W * dpr; cv.height = H * dpr; cv.style.height = H + "px";
     var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     SM = { cv: cv, x: ctx, W: W, H: H, f: 0.9 * W, cx: W / 2, hor: 0.4 * W, f0: 0.9 * W, hor0: 0.4 * W, f1: 1.55 * W, hor1: 0.42 * H + 0.062 * W, cx0: W / 2, kc: 3 + Math.floor(Math.random() * 2), q: [], phase: "wait", path: null, hard: false,
-      you: { x: 2, z: 29, sw: 0 }, opp: { x: -2, z: 18, sw: 0 }, ball: null, run: false, kits: smKits(S.you, S.opps[S.idx]), fx: [], trail: [] };
+      you: { x: 2, z: 29, sw: 0 }, opp: { x: -2, z: 18, sw: 0 }, ball: null, run: false, kits: smKits(S.you, S.opps[S.idx]), fx: [], trail: [], bwc: 2, ballScale: 1, crowd: smCrowd(W) };
     smStartRally();
   }
   function P(x, y, z) { var d = CAMZ - z; return [SM.cx + SM.f * x / d, SM.hor - SM.f * (y - CAMY) / d, SM.f / d]; }
@@ -2434,12 +2434,13 @@ if (typeof module !== "undefined") {
     var items = [{ z: SM.opp.z, d: function () { figure(SM.opp, SM.kits.opp); } }, { z: SM.you.z, d: function () { figure(SM.you, SM.kits.you); } }];
     if (SM.ball) items.push({ z: SM.ball.z, d: drawBall });
     items.sort(function (a, b) { return a.z - b.z; }).forEach(function (it) { it.d(); });
-    if (SM.phase === "aim" && SM.clock) {
+    drawGlass(); drawCrowd();
+    if ((SM.phase === "aim" || SM.phase === "bw") && SM.clock) {
       var left = Math.max(0, 1 - (performance.now() - SM.clock) / SM.clen);
       x.fillStyle = "rgba(10,18,13,0.55)"; x.fillRect(0, 0, W, 30);
       x.fillStyle = left > 0.5 ? "#5fd08f" : left > 0.25 ? "#ffd27a" : "#e2604a"; x.fillRect(0, 0, W * left, 6);
       x.fillStyle = "#f0eee4"; x.textAlign = "center"; x.font = '700 15px Barlow,Arial,sans-serif';
-      x.fillText((SM.ck ? "CORNER KILL \u00b7 " : "SHOT CLOCK ") + (left * SM.clen / 1000).toFixed(1), W / 2, 22);
+      x.fillText((SM.phase === "bw" ? "BACK WALL \u00b7 TAP THE BALL " : SM.ck ? "CORNER KILL \u00b7 " : "SHOT CLOCK ") + (left * SM.clen / 1000).toFixed(1), W / 2, 22);
     }
     if (SM.path && SM.target && SM.ball) {
       var bp = P(SM.ball.x, SM.ball.y, SM.ball.z), tp = P(SM.target.x, Math.max(0, SM.target.y), SM.target.z || 0);
@@ -2540,6 +2541,7 @@ if (typeof module !== "undefined") {
       x.fillStyle = "rgba(28,43,69," + (0.28 * k).toFixed(3) + ")"; x.beginPath(); x.arc(t[0], t[1], t[2] * (0.45 + 0.5 * k), 0, 7); x.fill();
     });
     var sq = SM.squash && now - SM.squash < 110 ? 1 - (now - SM.squash) / 110 : 0;
+    r *= SM.ballScale || 1;
     x.save(); x.translate(p[0], p[1]); x.scale(1 + 0.45 * sq, 1 - 0.35 * sq);
     x.fillStyle = "#1c2b45"; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
     x.fillStyle = "rgba(255,255,255,0.45)"; x.beginPath(); x.arc(-r * 0.3, -r * 0.3, r * 0.35, 0, 7); x.fill();
@@ -2714,6 +2716,7 @@ if (typeof module !== "undefined") {
   }
   function smAiShot(yourKind) {
     var S = G.shot, opp = S.opps[S.idx], you = S.you, r = shotAi(opp, you, yourKind), k = shotKind(r.ty);
+    if (!r.winner && SM.bwc <= 0) { SM.bwc = 2; smBackWall(r); return; } /* every couple of rallies it carries to the back wall */
     var land = shotLand(r.tx, k, SM.opp.x);
     swing(SM.opp);
     fly(hand(SM.opp), [r.tx, r.ty, 0], 420, 0, null, function () {
@@ -2727,12 +2730,112 @@ if (typeof module !== "undefined") {
         });
     });
   }
+  /* ---- back wall: every couple of rallies the opponent's ball carries to the glass. Tap it within 2 seconds to play it back ---- */
+  var BW_MS = 2000;
+  function smBackWall(r) {
+    var bx = clamp(r.tx * 0.6, -6, 6), fw = [r.tx, 13 + Math.random() * 3, 0], bounce = [bx * 0.8, 0, 27], glass = [bx, 5.2, 41.5];
+    swing(SM.opp);
+    fly(hand(SM.opp), fw, 420, 0, null, function () {
+      fly(fw, bounce, 620, 7, [{ p: SM.you, x: clamp(bx - 1.2, -8, 8), z: 35 }, { p: SM.opp, x: clamp(SM.opp.x * 0.5, -6, 6), z: 21 }], function () {
+        msg("Off the back wall! Tap the ball."); flash("Back wall", "Tap the ball", true);
+        SM.phase = "bw"; SM.clen = BW_MS; SM.clock = performance.now(); SM.bwFrom = bounce;
+        SM.q.push({ dur: BW_MS, bw: true, step: function (t) {
+          SM.bwT = t; SM.ballScale = 1 + 1.3 * t;
+          SM.ball = { x: bounce[0] + (glass[0] - bounce[0]) * t, y: bounce[1] + (glass[1] - bounce[1]) * t + 3 * t * (1 - t), z: bounce[2] + (glass[2] - bounce[2]) * t };
+        }, done: function () {
+          /* nobody touched it: it smacks the glass and dies */
+          SM.phase = "fly"; SM.clock = 0; SM.squash = performance.now(); SM.glassHit = performance.now();
+          fly([glass[0], glass[1], glass[2]], [glass[0], 0, 39], 350, 0.5, null, function () { SM.ballScale = 1; msg("It got past you off the back wall."); smRallyEnd(false, "Back wall"); });
+        } });
+        smKick();
+      });
+    });
+  }
+  /* tapped: is the finger on the ball? */
+  function smBackWallTap(sx, sy) {
+    var b = SM.ball, p = P(b.x, b.y, b.z), r = Math.max(3.5, 0.42 * p[2]) * (SM.ballScale || 1), t = SM.bwT || 0;
+    SM.phase = "fly"; SM.clock = 0; SM.q = [];
+    var from = [b.x, b.y, b.z];
+    if (Math.hypot(sx - p[0], sy - p[1]) > Math.max(42, r * 2.2)) {
+      SM.ballScale = 1; msg("Swung and missed.");
+      fly(from, [b.x, 0.3, 41], 300, 0.3, null, function () { smRallyEnd(false, "Missed it"); });
+      return;
+    }
+    /* the later you take it (closer to the glass), the lower and harder your return */
+    var S = G.shot, opp = S.opps[S.idx], you = S.you, kind = t > 0.7 ? "low" : t > 0.35 ? "mid" : "high";
+    var tx = clamp((SM.opp.x > 0 ? -1 : 1) * (5 + Math.random() * 3.5), -9, 9), ty = { low: 1.6 + Math.random() * 2, mid: 4 + Math.random() * 4, high: 10 + Math.random() * 5 }[kind];
+    SM.you.x = clamp(b.x - 0.9, -8.5, 8.5); SM.you.z = clamp(b.z - 2.5, 30, 38); swing(SM.you); SM.rs++;
+    var land = shotLand(tx, kind, SM.you.x), back = Math.random() < shotReturnChance(kind, land, SM.opp, you, opp, "front");
+    var reach = back ? { x: land.x + 0.9, z: land.z + 0.6 } : { x: SM.opp.x + (land.x - SM.opp.x) * 0.55, z: SM.opp.z + (land.z - SM.opp.z) * 0.55 };
+    msg(kind === "low" ? "Great timing off the glass!" : kind === "mid" ? "Got it back off the glass." : "Scrambled it back.");
+    var shrink = { dur: SPEED(380), step: function (q) { SM.ballScale = 1 + (SM.ballScale - 1) * (1 - q); }, done: function () { SM.ballScale = 1; } };
+    SM.q.push(shrink);
+    fly(from, [tx, ty, 0], 520, 0, null, function () {
+      fly([tx, ty, 0], [land.x, 0, land.z], 360 + land.z * 9, kind === "high" ? 9 : kind === "mid" ? 4 : 1.2,
+        [{ p: SM.opp, x: reach.x, z: reach.z }, { p: SM.you, x: clamp(SM.you.x * 0.5, -6, 6), z: 27 }], function () {
+          if (!back) fly([land.x, 0, land.z], [land.x * 1.15, 1.5, 44], 420, 1.5, null, function () { msg("Off the back wall and past them."); smRallyEnd(true, "Back wall winner"); });
+          else fly([land.x, 0, land.z], [SM.opp.x + 0.9, 3.2, SM.opp.z], 200, 1.5, null, function () { msg("Returned."); smAiShot(kind); });
+        });
+    });
+  }
+
+  /* ---- glass back wall and the crowd sitting behind it ---- */
+  function smCrowd(W) {
+    var out = [], rows = [{ n: 9, y: 0.0, s: 1 }, { n: 8, y: 0.45, s: 1.12 }, { n: 7, y: 0.95, s: 1.25 }];
+    var SHIRTS = ["#c8102e", "#00843d", "#1f4fb0", "#f2b10f", "#6cace4", "#7a1f2b", "#f4f4f4", "#1a1a1a", "#f47c20", "#5b2c86"];
+    var HAIR = ["#2b1d14", "#4a2f1c", "#7a4f28", "#b8925a", "#1a1a1a", "#9a9a9a"], SKINS = ["#e8c4a0", "#d9b08c", "#c99a78", "#f0d2b4"];
+    rows.forEach(function (r, ri) {
+      for (var i = 0; i < r.n; i++) out.push({ x: (i + 0.5 + (ri % 2 ? 0.5 : 0) + (Math.random() - 0.5) * 0.4) / (r.n + 0.5), row: r.y, s: r.s,
+        shirt: SHIRTS[Math.floor(Math.random() * SHIRTS.length)], hair: HAIR[Math.floor(Math.random() * HAIR.length)], skin: SKINS[Math.floor(Math.random() * SKINS.length)],
+        ph: Math.random() * 6.3, bald: Math.random() < 0.12 });
+    });
+    return out;
+  }
+  function drawGlass() {
+    var x = SM.x, W = SM.W, H = SM.H, now = performance.now();
+    x.fillStyle = "rgba(220,235,240,0.05)"; x.fillRect(0, 0, W, H);
+    /* reflections */
+    x.save(); x.globalAlpha = 0.07; x.fillStyle = "#ffffff";
+    x.beginPath(); x.moveTo(W * 0.08, 0); x.lineTo(W * 0.2, 0); x.lineTo(W * 0.02, H); x.lineTo(-W * 0.1, H); x.closePath(); x.fill();
+    x.beginPath(); x.moveTo(W * 0.62, 0); x.lineTo(W * 0.67, 0); x.lineTo(W * 0.5, H); x.lineTo(W * 0.45, H); x.closePath(); x.fill();
+    x.restore();
+    /* panel joints with fittings, like the glass in a real court */
+    [0.24, 0.76].forEach(function (fx) {
+      x.fillStyle = "rgba(255,255,255,0.22)"; x.fillRect(W * fx - 1, 0, 2, H);
+      x.fillStyle = "rgba(0,0,0,0.25)"; x.fillRect(W * fx + 1, 0, 1, H);
+      [0.12, 0.6].forEach(function (fy) { x.fillStyle = "rgba(200,205,210,0.85)"; x.fillRect(W * fx - 4, H * fy, 8, 12); });
+    });
+    x.fillStyle = "rgba(40,40,40,0.7)"; x.fillRect(W * 0.24 + 6, H * 0.42, 5, 18); /* door handle */
+    if (SM.glassHit && now - SM.glassHit < 500) {
+      var b = SM.ball || { x: 0, y: 5, z: 41 }, p = P(b.x, 5.2, 41.5), k = (now - SM.glassHit) / 500;
+      x.strokeStyle = "rgba(255,255,255," + (0.7 * (1 - k)).toFixed(3) + ")"; x.lineWidth = 2;
+      x.beginPath(); x.arc(p[0], p[1], 10 + 60 * k, 0, 7); x.stroke();
+    }
+  }
+  function drawCrowd() {
+    var x = SM.x, W = SM.W, H = SM.H, now = performance.now(), cheer = SM.cheer && now - SM.cheer < 1400 ? 1 - (now - SM.cheer) / 1400 : 0;
+    var top = H * 0.86;
+    var g = x.createLinearGradient(0, top - 10, 0, H); g.addColorStop(0, "rgba(8,14,10,0)"); g.addColorStop(0.35, "rgba(8,14,10,0.55)"); g.addColorStop(1, "rgba(8,14,10,0.9)");
+    x.fillStyle = g; x.fillRect(0, top - 10, W, H - top + 10);
+    (SM.crowd || []).forEach(function (c) {
+      var u = W * 0.034 * c.s, bob = Math.sin(now / 520 + c.ph) * 0.8 + (cheer ? Math.abs(Math.sin(now / 120 + c.ph)) * 5 * cheer : 0);
+      var cx = c.x * W, by = top + c.row * u * 2.6 + u * 2.2 - bob;
+      x.fillStyle = c.shirt; x.beginPath(); x.ellipse(cx, by + u * 1.6, u * 1.25, u * 1.1, 0, Math.PI, 0); x.lineTo(cx + u * 1.25, H + 5); x.lineTo(cx - u * 1.25, H + 5); x.fill();
+      if (cheer > 0.15) { x.strokeStyle = c.skin; x.lineWidth = u * 0.32; x.lineCap = "round"; x.beginPath(); x.moveTo(cx - u * 0.9, by + u * 1.2); x.lineTo(cx - u * 1.3, by - u * 0.9); x.moveTo(cx + u * 0.9, by + u * 1.2); x.lineTo(cx + u * 1.3, by - u * 0.9); x.stroke(); }
+      /* seen from behind, watching the court: ears, then the back of the head */
+      x.fillStyle = c.skin; x.beginPath(); x.arc(cx - u * 0.6, by + u * 0.08, u * 0.15, 0, 7); x.arc(cx + u * 0.6, by + u * 0.08, u * 0.15, 0, 7); x.fill();
+      x.fillStyle = c.bald ? c.skin : c.hair; x.beginPath(); x.arc(cx, by, u * 0.62, 0, 7); x.fill();
+    });
+    x.fillStyle = "rgba(10,18,13,0.25)"; x.fillRect(0, top - 10, W, H - top + 10);
+  }
+
   function smRallyEnd(youWon, label) {
     var S = G.shot, g = S.game, opp = S.opps[S.idx];
-    SM.phase = "wait"; SM.kc--; SM.ck = null;
+    SM.phase = "wait"; SM.kc--; SM.bwc--; SM.ck = null; SM.ballScale = 1;
     var scored = false;
     if (youWon) { if (g.srv === 0) { g.a++; scored = true; } else g.srv = 0; }
     else { if (g.srv === 1) { g.b++; scored = true; } else g.srv = 1; }
+    if (scored) SM.cheer = performance.now();
     if (scored) flash(g.a + "–" + g.b, label + (youWon ? " · point to you" : " · point to " + surname(opp.name)));
     else flash(label, "Side out · " + (g.srv === 0 ? "your serve" : "their serve"), true);
     var a = document.getElementById("sma"), b = document.getElementById("smb"), s0 = document.getElementById("smsrv0"), s1 = document.getElementById("smsrv1");
@@ -2753,6 +2856,7 @@ if (typeof module !== "undefined") {
   (function () {
     function pt(e) { var b = SM.cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; }
     document.addEventListener("pointerdown", function (e) {
+      if (SM && SM.phase === "bw" && e.target === SM.cv) { e.preventDefault(); var q = pt(e); smBackWallTap(q[0], q[1]); return; }
       if (!SM || SM.phase !== "aim" || e.target !== SM.cv) return;
       e.preventDefault(); try { SM.cv.setPointerCapture(e.pointerId); } catch (x) {}
       SM.path = [pt(e)]; SM.drag = true; SM.last = SM.path[0]; SM.target = aimAt(SM.last[0], SM.last[1]);
