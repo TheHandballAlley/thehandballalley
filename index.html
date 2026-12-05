@@ -326,6 +326,74 @@ h3.sub { margin: 14px 0 8px; }
 .select{width:100%;padding:12px;border-radius:10px;border:1px solid var(--line,#27392e);background:var(--surface-2,#0e1912);color:inherit;font:inherit;margin-top:6px}
 .field{margin:14px 0 8px}
 .tiemsg{margin:10px 0 0;text-align:center}
+
+/* The Brady Years: a winding map of every final, bottom to top, and a story card for each stop */
+.road-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.road-stats div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; }
+.road-stats b { font-family: var(--f-display); font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
+.road-stats b .st { color: var(--gold); }
+.road-stats span { font-size: 13px; color: var(--muted); }
+.road-key { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.road-key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+.ev-ai { --ev: #d9503a; --ev-hi: #f07a62; }
+.ev-wc, .ev-wy { --ev: #c7952a; --ev-hi: #f2c25a; }
+.ev-us { --ev: #2f66c9; --ev-hi: #5b8ff0; }
+.road-key i.ev-ai, .road-key i.ev-wc, .road-key i.ev-us { background: var(--ev); }
+.road-key i.lost { background: #5b6660; }
+.roadmap { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line);
+  background:
+    linear-gradient(90deg, transparent 6%, rgba(240,238,228,.10) 6%, rgba(240,238,228,.10) calc(6% + 2px), transparent calc(6% + 2px), transparent calc(94% - 2px), rgba(240,238,228,.10) calc(94% - 2px), rgba(240,238,228,.10) 94%, transparent 94%),
+    repeating-linear-gradient(0deg, transparent 0 518px, rgba(240,238,228,.12) 518px 520px),
+    repeating-linear-gradient(0deg, #1e4a2c 0 64px, #224f30 64px 128px); }
+.roadmap svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.roadmap .rpath { fill: none; stroke: rgba(240,238,228,.28); stroke-width: 4; stroke-dasharray: 10 9; stroke-linecap: round; }
+.roadmap .rpath.done { stroke: rgba(255,210,122,.85); }
+.rbanner { position: absolute; left: 0; right: 0; height: 44px; display: flex; align-items: center; justify-content: center; background: linear-gradient(#3a1f18, #2a1712); border-block: 3px solid #1a0f0b; }
+.rbanner span { width: 100%; text-align: center; background: #1e3fae; color: #fff; font-family: var(--f-display); font-weight: 700; font-size: 18px; letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rtop { position: absolute; left: 0; right: 0; top: 18px; text-align: center; font-family: var(--f-display); font-weight: 700; font-size: 20px; color: var(--gold); letter-spacing: .06em; text-transform: uppercase; }
+.rn { position: absolute; transform: translate(-50%, -50%); appearance: none; background: none; border: 0; padding: 0; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; color: var(--ink); font: inherit; }
+.rn:disabled { cursor: default; }
+.rn .stars { display: flex; gap: 1px; font-size: 17px; line-height: 1; height: 18px; color: rgba(10,18,13,.55); text-shadow: 0 1px 0 rgba(255,255,255,.15); }
+.rn .stars .on { color: var(--gold); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.rn .tagline { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; height: 18px; line-height: 18px; padding: 0 7px; border-radius: 999px; background: rgba(10,18,13,.7); color: var(--muted); }
+.rn .dot { width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-family: var(--f-display); font-weight: 700; font-size: 26px; color: #fff; font-variant-numeric: tabular-nums;
+  background: radial-gradient(circle at 50% 30%, var(--ev-hi), var(--ev) 70%); border: 3px solid #f4f1e6; box-shadow: 0 5px 0 rgba(0,0,0,.35), 0 8px 14px rgba(0,0,0,.35); text-shadow: 0 2px 0 rgba(0,0,0,.35); }
+.rn .yr { font-size: 12px; font-weight: 700; color: #f4f1e6; background: rgba(10,18,13,.55); border-radius: 6px; padding: 0 6px; margin-top: 4px; letter-spacing: .04em; }
+.rn.lost .dot { background: radial-gradient(circle at 50% 30%, #7d8983, #4b5550 70%); }
+.rn.locked .dot { background: radial-gradient(circle at 50% 30%, #3b4a41, #26332b 70%); color: rgba(240,238,228,.45); border-color: rgba(240,238,228,.35); box-shadow: 0 4px 0 rgba(0,0,0,.3); text-shadow: none; }
+.rn.locked .yr { color: rgba(240,238,228,.5); }
+.rn.cur .dot { animation: rnpulse 1.6s ease-in-out infinite; }
+@keyframes rnpulse { 0%, 100% { box-shadow: 0 5px 0 rgba(0,0,0,.35), 0 0 0 0 rgba(255,210,122,.7); } 50% { box-shadow: 0 5px 0 rgba(0,0,0,.35), 0 0 0 12px rgba(255,210,122,0); } }
+.rn .me { position: absolute; left: 50px; top: 22px; width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #1e4fa8 0 50%, #f4f1e6 50%); border: 2px solid #f4f1e6; display: grid; place-items: center; font-family: var(--f-display); font-weight: 700; font-size: 14px; color: #0a120d; box-shadow: 0 3px 8px rgba(0,0,0,.5); }
+.rn .me b { background: rgba(244,241,230,.9); border-radius: 4px; padding: 0 3px; line-height: 1.1; }
+.rn:focus-visible .dot { outline: 3px solid var(--gold); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .rn.cur .dot { animation: none; box-shadow: 0 5px 0 rgba(0,0,0,.35), 0 0 0 5px rgba(255,210,122,.6); } }
+/* the story card shown at each stop */
+.scard { border-radius: 16px; overflow: hidden; border: 2px solid var(--ev); background: var(--surface); display: flex; flex-direction: column; }
+.scard .s-head { background: linear-gradient(135deg, var(--ev), color-mix(in srgb, var(--ev) 55%, #000)); padding: 14px 16px 12px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; color: #fff; }
+.scard .s-yr { font-family: var(--f-display); font-weight: 700; font-size: 56px; line-height: .85; letter-spacing: .01em; }
+.scard .s-ev { text-align: right; font-family: var(--f-display); line-height: 1.05; }
+.scard .s-ev b { display: block; font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+.scard .s-ev span { font-size: 15px; font-weight: 600; opacity: .9; }
+.scard .s-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.scard .s-vs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; text-align: center; }
+.scard .s-vs .nm { font-family: var(--f-display); font-weight: 700; font-size: 22px; line-height: 1.05; }
+.scard .s-vs .cty { font-size: 13px; color: var(--muted); }
+.scard .s-vs .v { font-family: var(--f-display); color: var(--muted); font-weight: 700; letter-spacing: .1em; }
+.scard .s-res { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 10px; border-radius: 10px; background: rgba(0,0,0,.25); }
+.scard .s-res .wl { font-family: var(--f-display); font-weight: 700; font-size: 16px; letter-spacing: .08em; padding: 2px 10px; border-radius: 6px; }
+.scard .s-res .wl.w { background: #1f6b45; color: #dff7e8; }
+.scard .s-res .wl.l { background: #6b2530; color: #fbe2e5; }
+.scard .s-res .sc { font-family: var(--f-display); font-weight: 700; font-size: 26px; font-variant-numeric: tabular-nums; }
+.scard .s-meta { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); }
+.scard .s-story { font-size: 16px; }
+.scard .s-note { font-size: 13px; color: var(--muted); font-style: italic; }
+.road-stars { font-size: 30px; letter-spacing: 4px; color: rgba(240,238,228,.2); line-height: 1; }
+.road-stars .on { color: var(--gold); }
+.road-rule { font-size: 14px; color: var(--muted); }
+.road-rule b { color: var(--gold); font-weight: 600; }
+.road-rule .stars { color: rgba(240,238,228,.25); letter-spacing: 2px; font-size: 18px; }
+.road-rule .stars .on { color: var(--gold); }
 </style>
 
 <div id="app"></div>
@@ -1095,6 +1163,85 @@ function newLegendsCup(you) {
     stage: "champ", ko: [first], champion: null, userIn: true, cup: true, krounds: 4, top: LEG_CUP, tb: [], legends: true, cupLabel: "Legends Cup " };
 }
 
+/* ---------- The Brady Years: play through every final of Paul Brady's career, in order.
+   Won finals are playable. Lost finals, and won finals whose opponent is not on record, are story stops:
+   you read what happened and move on. History is never rewritten.
+   Real scores are Brady's points first. Real finals were to 21 before 2024; in the game they are to 15 with a tiebreak to 11.
+   br / or: ratings used in play (estimates, not official). at: L, R, P, S for players not in the game's lists. ---------- */
+var ROAD_EV = {
+  wy: { name: "World Championships", sub: "Boys 17 & Under Singles", short: "World U17 final" },
+  wc: { name: "World Championships", sub: "Men's Open Singles", short: "World final" },
+  ai: { name: "All-Ireland", sub: "Senior Singles (40x20)", short: "All-Ireland final" },
+  us: { name: "US Nationals", sub: "Men's Open Singles", short: "US Nationals final" }
+};
+var ROAD_ERAS = { 0: "1997 · The prospect", 1: "2003–04 · Breakthrough", 4: "2005–10 · The big run", 18: "2011–15 · Record breaker", 27: "2016–19 · The new guard", 30: "2024–25 · The comeback" };
+var ROAD_RAW = [
+ [1997, "wy", "Carl Browne", "Meath", "W", null, "Winnipeg, Canada", "A teenage Brady beats Meath's Carl Browne in an all-Irish final. A mild shock at the time, and the first sign of what was coming.", 86, 84, [83, 85, 85, 83], "The score of this final is not on record here."],
+ [2003, "ai", "Tony Healy", "Cork", "W", "21–6, 21–18", "O'Loughlin's, Kilkenny", "After years of losing to Tony Healy, Brady finally beats him to win his first senior All-Ireland.", 91, 90, null, ""],
+ [2003, "wc", "Tony Healy", "Cork", "W", "21–14, 3–21, 11–7", "Croke Park, Dublin", "Cramp hits in game two. Healy lets Brady use his own time-outs to recover, and Brady wins the tiebreaker on one leg. His first world title.", 91, 91, null, "Only one source gives the game-by-game score."],
+ [2004, "ai", "Tony Healy", "Cork", "L", "Lost 21–20 in game 3", "O'Loughlin's, Kilkenny", "Healy edges it by a single point in the third game. Brady later said the defeat still motivated and sickened him in equal measure. He did not lose an All-Ireland final again for 20 years.", 0, 0, null, "The scores of games 1 and 2 are not on record here."],
+ [2005, "ai", null, "", "W", null, "", "The first title of a record nine All-Irelands in a row.", 0, 0, null, "Who Brady beat in this final is not on record here yet."],
+ [2005, "us", "Danny Bell", "Canada", "W", "21–12, 21–5", "Houston, Texas", "Brady's first US Nationals title. He beat Tony Healy in the semi-final, then Canada's Danny Bell.", 93, 88, [86, 88, 89, 88], ""],
+ [2006, "ai", null, "", "W", null, "", "Title two of the nine in a row.", 0, 0, null, "Who Brady beat in this final is not on record here yet."],
+ [2006, "us", "Naty Alvarado Jr.", "USA", "W", "21–2, 21–17", "Fountain Valley, California", "Against the son of the great Naty Alvarado, the record holder Brady would later catch.", 93, 90, [89, 91, 92, 88], "Sources differ on game 2: 21–17 or 21–18."],
+ [2006, "wc", "Tony Healy", "Cork", "W", "Won in 2 games", "Edmonton, Canada", "Back-to-back world titles. Brady takes Healy's game plan apart in straight games.", 93, 91, null, "The game scores are not on record here."],
+ [2007, "ai", "Eoin Kennedy", "Dublin", "W", "21–13, 21–11", "Kingscourt, Cavan", "Kennedy had beaten Brady in a semi-final weeks earlier. Brady pulls away in both games.", 93, 90, null, "These details come from one report."],
+ [2007, "us", "Sean Lenning", "USA", "W", "21–18, 21–12", "Minneapolis, Minnesota", "Three US titles in a row.", 93, 90, [88, 92, 92, 89], ""],
+ [2008, "ai", "Tony Healy", "Cork", "W", "Won in 3 games", "", "The final was put back after an appeal. Another three-game battle with Healy, and a fourth All-Ireland in a row.", 93, 91, null, "The game scores and venue are not on record here."],
+ [2008, "us", "Tony Healy", "Cork", "W", "17–21, 21–14, 11–9", "Kansas City, Kansas", "Healy takes the first game. Brady comes back to win a fourth US title in a row.", 93, 92, null, ""],
+ [2009, "ai", "Eoin Kennedy", "Dublin", "W", "21–10, 21–4", "", "Devastating form ahead of the World Championships.", 95, 90, null, "The venue is not on record here."],
+ [2009, "us", "David Chapman", "USA", "W", "21–6, 21–3", "Fountain Valley, California", "Brady routs the former world champion, often called the second-greatest player ever.", 95, 92, [90, 93, 90, 94], ""],
+ [2009, "wc", "Allan Garner", "USA", "W", "21–16, lost game 2, 11–7", "Portland, Oregon", "Playing through a muscle injury, Brady wins the tiebreaker and becomes the first player to win three world titles in a row.", 95, 93, [92, 93, 95, 92], "The score of game 2 is not on record here."],
+ [2010, "ai", "Charly Shanks", "Armagh", "W", "21–17, 21–7", "Kingscourt, Cavan", "Played with a badly broken finger. Six in a row equals Pat Kirby's record.", 95, 89, null, ""],
+ [2010, "us", "David Chapman", "USA", "W", "21–8, 21–9", "Austin, Texas", "Six US titles in a row.", 95, 92, [90, 93, 90, 94], ""],
+ [2011, "ai", "Charly Shanks", "Armagh", "W", null, "Abbeylara, Longford", "Shanks leads 12–3 against a Brady with a strapped, broken finger. Brady fights back to win an eighth title, passing Ducksy Walsh's 40x20 record.", 95, 91, null, "The final score is not on record here."],
+ [2012, "ai", "Robbie McCarthy", "Westmeath", "W", "21–6, 21–1", "St Coman's, Roscommon", "The new rival arrives with big titles. Brady answers with six aces in a row.", 95, 91, null, ""],
+ [2012, "us", "Charly Shanks", "Armagh", "W", "21–10, 21–10", "Fountain Valley, California", "A seventh US title, won back after missing out in 2011.", 95, 91, null, ""],
+ [2012, "wc", "Luis Moreno", "USA", "W", "21–19, 21–10", "CityWest, Dublin", "4,000 fans, the biggest handball crowd ever. Moreno races into a 13–2 lead before Brady turns it round.", 95, 95, [93, 95, 96, 94], ""],
+ [2013, "ai", "Robbie McCarthy", "Westmeath", "W", "21–6, 21–14", "Abbeylara, Longford", "A tenth All-Ireland and nine in a row, the target he set before stepping away.", 95, 93, null, ""],
+ [2013, "us", "Martin Mulkerrins", "Galway", "W", "21–4, 21–3", "Des Moines, Iowa", "Back on top in America, against a young Galway star.", 95, 90, null, ""],
+ [2014, "us", "Emmett Peixoto", "USA", "W", "21–15, 21–2", "Minneapolis, Minnesota", "A ninth US title.", 95, 92, [91, 92, 94, 91], ""],
+ [2015, "us", "Emmett Peixoto", "USA", "W", "21–6, 21–8", "Fountain Valley, California", "A tenth US title.", 95, 93, [92, 93, 95, 92], ""],
+ [2015, "wc", "Killian Carroll", "Cork", "W", "21–8, 21–2", "Calgary, Canada", "Five world titles in a row, against a 21-year-old from Cork. Meant to be his last world final.", 95, 94, null, "Most sources say 21–8; one says 21–6."],
+ [2016, "us", "Killian Carroll", "Cork", "L", "21–6, 17–21, 10–11", "Fridley, Minnesota", "Brady wins the first game, but Carroll takes the tiebreaker by a single point.", 0, 0, null, ""],
+ [2017, "us", "Killian Carroll", "Cork", "L", "19–21, 6–21", "Fountain Valley, California", "Carroll beats Brady again in the final.", 0, 0, null, ""],
+ [2019, "us", "Martin Mulkerrins", "Galway", "W", "21–11, 21–7", "Fountain Valley, California", "At 39, Brady wins an 11th US title to equal Naty Alvarado Sr.'s record, and falls to his knees.", 92, 93, null, ""],
+ [2024, "ai", "Robbie McCarthy", "Westmeath", "L", "Retired injured while leading", "Croke Park, Dublin", "Eleven years after his last All-Ireland, Brady comes back at 44 and reaches the final. He is well ahead when injury forces him out.", 0, 0, null, "The score at the time is not on record here."],
+ [2024, "wc", "Diarmaid Nash", "Clare", "W", "7–15, 15–8, 11–8", "Croke Park, Dublin", "Nash wins the first game. Brady takes the next two to become, at 45, the oldest world champion ever.", 91, 94, null, "In 2024 games were to 15."],
+ [2025, "ai", "David Walsh", "Cork", "W", "21–20, 13–21, 11–9", "Croke Park, Dublin", "Twenty years older than the world No. 1. A 39-foot roll-out wins a record 11th All-Ireland.", 90, 94, null, ""]
+];
+function roadBase(name) {
+  var i;
+  for (i = 0; i < LEGENDS.length; i++) if (LEGENDS[i].name === name) return LEGENDS[i];
+  for (i = 0; i < PLAYERS.length; i++) if (PLAYERS[i].name === name) return PLAYERS[i];
+  return null;
+}
+var ROAD = ROAD_RAW.map(function (r, i) {
+  return { i: i, y: r[0], ev: r[1], opp: r[2], from: r[3], res: r[4], score: r[5], venue: r[6], story: r[7], br: r[8], or: r[9], at: r[10], note: r[11] };
+});
+function roadPlayable(s) { return s.res === "W" && !!s.opp; }
+/* A player for one stop: shifts their attributes so their overall is the rating for that year */
+function roadShift(base, name, county, rating, flag) {
+  var d = rating - base.ovr, p = { id: 2000 + hashStr(name) % 1000, name: name, county: county, cat: "Final", era: flag === "Legend" ? "Legend" : "Opponent", flag: flag, rare: name === STAR,
+    L: clamp(Math.round(base.L + d), 30, 99), R: clamp(Math.round(base.R + d), 30, 99), P: clamp(Math.round(base.P + d), 30, 99), S: clamp(Math.round(base.S + d), 30, 99) };
+  p.ovr = ovrOf(p);
+  return p;
+}
+function roadBrady(s) { return roadShift(roadBase(STAR), STAR, "Cavan", s.br, "Legend"); }
+function roadOpp(s) {
+  var irish = COUNTIES.indexOf(s.from) >= 0, base = roadBase(s.opp), flag = "Opponent";
+  if (base && irish) flag = LEGENDS.indexOf(base) >= 0 ? "Legend" : "Current";
+  if (!base) { var a = s.at || [s.or, s.or, s.or, s.or]; base = { L: a[0], R: a[1], P: a[2], S: a[3] }; base.ovr = ovrOf(base); }
+  return roadShift(base, s.opp, irish ? s.from : "", s.or, flag);
+}
+/* Stars: 1 for a win, 2 for straight games, 3 for straight games giving up 20 points or fewer */
+var ROAD_THREE = 20;
+function roadStars(won, games) {
+  if (!won) return 0;
+  if (games.length !== 2) return 1;
+  return games[0].b + games[1].b <= ROAD_THREE ? 3 : 2;
+}
+
 /* Senior: Paul Brady is in every league and every cup. The rest lean towards the best players. */
 var STAR = "Paul Brady";
 function seniorField() {
@@ -1340,7 +1487,7 @@ if (typeof module !== "undefined") {
     set: function (k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
     del: function (k) { delete mem[k]; try { localStorage.removeItem(k); } catch (e) {} }
   };
-  var KEY = { profile: "h180.profile", week: "h180.week", run: "h180.run", career: "h180.career", scores: "h180.scores", size: "h180.size", county: "h180.county", daily: "h180.daily", legends: "h180.legends", shot: "h180.shot", shotBest: "h180.shotBest" };
+  var KEY = { profile: "h180.profile", week: "h180.week", run: "h180.run", career: "h180.career", scores: "h180.scores", size: "h180.size", county: "h180.county", daily: "h180.daily", legends: "h180.legends", shot: "h180.shot", shotBest: "h180.shotBest", road: "h180.road" };
 
   var G = {
     mode: null, screen: "home", sizeKey: store.get(KEY.size) || "short",
@@ -1350,7 +1497,8 @@ if (typeof module !== "undefined") {
     online: null, submit: null,
     tabSort: "wins", tableWeek: 0, board: null, boardState: "idle",
     cph: store.get(KEY.county), cphView: null, daily: store.get(KEY.daily), dailyView: null, day: dayIndex(Date.now()), pickCounty: "", career: store.get(KEY.career), create: { name: "", pts: { L: 0, R: 0, P: 0, S: 0 } }, randomPick: null, confirmNew: false, careerMsg: "",
-    leg: store.get(KEY.legends), legPick: null, shot: store.get(KEY.shot), shotMsg: "", shotBusy: false
+    leg: store.get(KEY.legends), legPick: null, shot: store.get(KEY.shot), shotMsg: "", shotBusy: false,
+    road: store.get(KEY.road) || { best: {}, seen: {} }, roadIdx: 0, roadRes: null, roadScroll: false
   };
   if (!SIZES[G.sizeKey]) G.sizeKey = "short";
 
@@ -1449,12 +1597,14 @@ if (typeof module !== "undefined") {
     if (G.mode === "daily") return "DAILY DRAW";
     if (G.mode === "legends") return "LEGENDS ONLY";
     if (G.mode === "shot") return "SHOT MAKER";
+    if (G.mode === "road") return "THE BRADY YEARS";
     if (G.mode === "classic") return "CLASSIC \u00b7 " + target() + "\u20130";
     return "THE HANDBALL ALLEY";
   }
   function chip() {
     if (G.mode === "county") { var cp = curCph(); return "TIES <b>" + (cp ? dash(cp.rec.w, cp.rec.l) : "0\u20130") + "</b>"; }
     if (G.mode === "daily") return "";
+    if (G.mode === "road") return "\u2605 <b>" + roadStarTotal() + "</b>/" + roadPlayableCount() * 3;
     if (G.mode === "legends") { var lp = G.leg && G.leg.ph; return "RECORD <b>" + (lp ? dash(lp.rec.w, lp.rec.l) : "0\u20130") + "</b>"; }
     if (G.mode === "career") {
       var c = G.career, ph = c && c.ph, sr = c ? seasonRec(c) : null;
@@ -1464,7 +1614,7 @@ if (typeof module !== "undefined") {
     return (G.mode === "weekly" ? "WEEK " : "SEASON ") + "<b>" + dash(r.w, r.l) + "</b>";
   }
   function header() {
-    var right, inGame = { intro: 1, draw1: 1, draw2: 1, phase: 1, final: 1, careerHome: 1, career: 1, countyRun: 1, legendsRun: 1 };
+    var right, inGame = { intro: 1, draw1: 1, draw2: 1, phase: 1, final: 1, careerHome: 1, career: 1, countyRun: 1, legendsRun: 1, roadMap: 1, roadStage: 1 };
     if (G.screen === "home") right = '<button class="linkbtn" data-act="profile">' + (G.profile ? esc(G.profile.nick) : "Set nickname") + "</button>";
     else right = inGame[G.screen] ? '<div class="rec">' + chip() + "</div>" : "<div></div>";
     return '<div class="top"><div class="brand">' + brandText() + "</div>" + right + "</div>" +
@@ -1547,6 +1697,7 @@ if (typeof module !== "undefined") {
     onewall: '<path d="M6 3.5h12v13H6z"/><path d="M3 20.5h18" opacity=".5"/><circle class="a" cx="12" cy="10" r="2.4"/>',
     shot: '<path d="M3.5 20.5 8 6.5M20.5 20.5 16 6.5M8 6.5h8v8.5H8z"/><path d="M3.5 20.5h17" opacity=".5"/><circle class="a" cx="12" cy="11" r="2.4"/><circle cx="12" cy="11" r=".7" class="c"/>',
     legends: '<path d="M12.00 6.10 L13.35 9.44 L16.95 9.69 L14.19 12.01 L15.06 15.51 L12.00 13.60 L8.94 15.51 L9.81 12.01 L7.05 9.69 L10.65 9.44Z" class="a"/><path d="M6.2 5.5a8.6 8.6 0 0 0 2.4 14.2M17.8 5.5a8.6 8.6 0 0 1-2.4 14.2"/><path d="M5.3 9.2 3.6 8.4M5 13.1l-1.8.2M6.4 16.6l-1.6 1M18.7 9.2l1.7-.8M19 13.1l1.8.2M17.6 16.6l1.6 1"/>',
+    road: '<path d="M7 21c-3-2.5 0-5 5-5s8-2.5 5-5-8-1.5-6-5"/><circle class="a" cx="7" cy="21" r="1.6"/><circle class="a" cx="17" cy="11" r="1.6"/><circle class="a" cx="11" cy="6" r="1.6"/><path class="s" d="M13 2.5l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z"/>',
     career: '<path d="M3 20.5h5v-5h5v-5h5V6"/><path class="s" d="M14.5 3.5H20V9M20 3.5l-6.2 6.2"/>',
     tables: '<path d="M3 20.5v-7h6v7M9 20.5V9h6v11.5M15 20.5v-5h6v5M2.5 20.5h19"/><circle class="a" cx="12" cy="5" r="1.8"/>',
     share: '<circle cx="9" cy="8" r="3"/><path d="M3.3 19.5a5.7 5.7 0 0 1 11.4 0"/><circle cx="16.4" cy="9.2" r="2.4"/><path d="M15.2 14.6a4.6 4.6 0 0 1 5.6 4.9"/><path class="s" d="M19.2 2.8v5M16.7 5.3h5"/>'
@@ -1579,6 +1730,7 @@ if (typeof module !== "undefined") {
         '<li><span class="tag">4</span><span>Before each match, read the matchup and pick a game plan. Then answer a quick handball question: get it right for a small edge. If you fall well behind late in a game, or reach a tiebreak, you get one timeout per match. In a tiebreak, time your serve for an edge on your serves. On every match point, for or against you, go for a kill shot. Each match point you save makes the next one harder.</span></li>' +
         '<li><span class="tag">5</span><span>Win every match for a perfect season.</span></li></ul>' +
         '<h3 class="sub">Other ways to play</h3><ul class="rules">' +
+        '<li><span class="tag ti">' + icon("road", 18) + '</span><span>The Brady Years: play through every final of Paul Brady\'s career, from 1997 to 2025, on a map. Win each final to move on and earn up to three stars. Finals he lost are stops in the story, told as they happened.</span></li>' +
         '<li><span class="tag ti">' + icon("daily", 18) + '</span><span>Daily draw: one match a day. Everyone gets the same two players. Win on back-to-back days to build a streak.</span></li>' +
         '<li><span class="tag ti">' + icon("weekly", 18) + '</span><span>Weekly challenge: the same draw for everyone all week. Play as often as you like. Your best result goes on the online table.</span></li>' +
         '<li><span class="tag ti">' + icon("county", 18) + '</span><span>County Championship: pick a county and win a 32-county knockout. Each tie is two singles and a doubles.</span></li>' +
@@ -1590,6 +1742,7 @@ if (typeof module !== "undefined") {
     h += '<div class="sec">Today</div>' +
       rowCard("openDaily", icon("daily", 28), "Daily draw", esc(dStatus), dToday ? '<span class="arrow">\u203a</span>' : '<span class="pill">Play</span>') +
       '<div class="sec">Game modes</div>' +
+      rowCard("openRoad", icon("road", 28), "The Brady Years", esc(roadHomeStatus()), roadCurrent() > 0 && roadCurrent() < ROAD.length ? '<span class="pill">Resume</span>' : roadCurrent() >= ROAD.length ? '<span class="arrow">\u203a</span>' : '<span class="pill">New</span>') +
       rowCard("openWeekly", icon("weekly", 28), "Weekly challenge", esc(wkStatus), wr ? '<span class="arrow">\u203a</span>' : '<span class="pill">' + (inProg ? "Resume" : "Play") + "</span>") + champLine() +
       rowCard("openCounty", icon("county", 28), "County Championship", esc(cStatus), cp && cp.stage === "champ" ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
       rowCard("openShot", icon("shot", 28), "Shot Maker", esc(G.shot && !G.shot.over ? "Run in progress: opponent " + (G.shot.idx + 1) + " of " + SHOT_OPPS + "." : "Real rallies. You aim every shot. Beat five opponents."), G.shot && !G.shot.over ? '<span class="pill">Resume</span>' : '<span class="pill">New</span>') +
@@ -2020,6 +2173,96 @@ if (typeof module !== "undefined") {
     h += '<div class="panel"><h3>Today\'s draw</h3>' + cardHTML(draw.you, { mini: true }) + '<div class="vsline">VS</div>' + cardHTML(draw.opp, { mini: true }) +
       (played ? "" : '<p class="small muted">Everyone gets the same two players today. One match, two games to 15 and a tiebreak to 11 if needed.</p><button class="btn big" data-act="dailyPlay">Play today\'s match</button>') + "</div>";
     if (played && !G.busy && d && d.today) h += '<p class="small muted">Come back tomorrow for a new draw. Win again to keep your streak alive.</p>' + sharePanel();
+    return h;
+  }
+
+  /* ---------- The Brady Years ---------- */
+  function saveRoad() { store.set(KEY.road, G.road); }
+  function roadBest(i) { return (G.road.best && G.road.best[i]) || null; }
+  function roadDone(i) { var s = ROAD[i]; return roadPlayable(s) ? !!(roadBest(i) && roadBest(i).stars > 0) : !!(G.road.seen && G.road.seen[i]); }
+  function roadCurrent() { for (var i = 0; i < ROAD.length; i++) if (!roadDone(i)) return i; return ROAD.length; }
+  function roadUnlocked(i) { return i === 0 || roadDone(i - 1); }
+  function roadPlayableCount() { return ROAD.filter(roadPlayable).length; }
+  function roadStarTotal() { var t = 0; ROAD.forEach(function (s, i) { var b = roadBest(i); if (b) t += b.stars; }); return t; }
+  function roadWonCount() { var t = 0; ROAD.forEach(function (s, i) { if (roadPlayable(s) && roadDone(i)) t++; }); return t; }
+  function roadHomeStatus() {
+    var c = roadCurrent();
+    if (c >= ROAD.length) return "Career complete. " + roadStarTotal() + " of " + roadPlayableCount() * 3 + " stars. Replay any final for more.";
+    if (c === 0) return "Play every final of Paul Brady's career, 1997 to 2025.";
+    return "Stop " + (c + 1) + " of " + ROAD.length + ": " + ROAD[c].y + " " + ROAD_EV[ROAD[c].ev].short + ".";
+  }
+  function starsHTML(n, cls) { var h = ""; for (var k = 0; k < 3; k++) h += '<span class="' + (k < n ? "on" : "") + '">★</span>'; return '<span class="' + (cls || "stars") + '" aria-label="' + n + ' of 3 stars">' + h + "</span>"; }
+  function roadLabel(s) { return s.y + " " + ROAD_EV[s.ev].short; }
+  /* What happened at this stop, as a card */
+  function storyCardHTML(s) {
+    var ev = ROAD_EV[s.ev], won = s.res === "W";
+    var opp = s.opp ? '<div><div class="nm">' + esc(surname(s.opp)) + '</div><div class="cty">' + esc(s.opp) + (s.from ? " · " + esc(s.from) : "") + "</div></div>"
+      : '<div><div class="nm">?</div><div class="cty">Opponent not on record</div></div>';
+    return '<div class="scard ev-' + s.ev + '"><div class="s-head"><div class="s-yr">' + s.y + '</div><div class="s-ev"><b>' + esc(ev.name) + "</b><span>" + esc(ev.sub) + " final</span></div></div>" +
+      '<div class="s-body"><div class="s-vs"><div><div class="nm">Brady</div><div class="cty">Paul Brady · Cavan</div></div><div class="v">V</div>' + opp + "</div>" +
+      '<div class="s-res"><span class="wl ' + (won ? "w" : "l") + '">' + (won ? "BRADY WON" : "BRADY LOST") + "</span>" + (s.score ? '<span class="sc">' + esc(s.score) + "</span>" : '<span class="muted">Score not on record</span>') + "</div>" +
+      (s.venue ? '<div class="s-meta"><span>' + esc(s.venue) + "</span><span>Stop " + (s.i + 1) + " of " + ROAD.length + "</span></div>" : '<div class="s-meta"><span></span><span>Stop ' + (s.i + 1) + " of " + ROAD.length + "</span></div>") +
+      '<p class="s-story">' + esc(s.story) + "</p>" + (s.note ? '<p class="s-note">' + esc(s.note) + "</p>" : "") + "</div></div>";
+  }
+  function roadMapScreen() {
+    var cur = roadCurrent(), n = ROAD.length, GAP = 112, BAN = 76, pos = [], ban = [], y = 92, i;
+    for (i = 0; i < n; i++) {
+      if (ROAD_ERAS[i] !== undefined) { if (i > 0) y += 18; ban.push({ y: y, t: ROAD_ERAS[i] }); y += BAN; }
+      pos.push({ x: 50 + 31 * Math.sin(i * 1.05 + 0.4), y: y });
+      y += GAP;
+    }
+    var H = y + 40, pts = pos.map(function (p) { return { x: p.x, y: H - p.y }; });
+    var done = "", todo = "";
+    for (i = 1; i < n; i++) {
+      var a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2;
+      var seg = "M" + a.x.toFixed(2) + " " + a.y + " C" + a.x.toFixed(2) + " " + my + " " + b.x.toFixed(2) + " " + my + " " + b.x.toFixed(2) + " " + b.y + " ";
+      if (i <= cur) done += seg; else todo += seg;
+    }
+    var svg = '<svg viewBox="0 0 100 ' + H + '" preserveAspectRatio="none" aria-hidden="true"><path class="rpath" vector-effect="non-scaling-stroke" d="' + todo + '"/><path class="rpath done" vector-effect="non-scaling-stroke" d="' + done + '"/></svg>';
+    var bans = ban.map(function (b) { return '<div class="rbanner" style="top:' + (H - b.y - 22) + 'px"><span>' + esc(b.t) + "</span></div>"; }).join("");
+    var nodes = ROAD.map(function (s, k) {
+      var open = roadUnlocked(k), play = roadPlayable(s), b = roadBest(k), cls = "rn ev-" + s.ev + (s.res === "L" ? " lost" : "") + (open ? "" : " locked") + (k === cur ? " cur" : "");
+      var top = play ? starsHTML(b ? b.stars : 0) : '<span class="tagline">' + (s.res === "L" ? "Lost" : "Story") + "</span>";
+      var lab = "Stop " + (k + 1) + ", " + roadLabel(s) + (s.opp ? " against " + s.opp : "") + (open ? "" : ", locked");
+      return '<button class="' + cls + '" data-act="roadStop" data-i="' + k + '" style="left:' + pts[k].x.toFixed(2) + "%;top:" + pts[k].y + 'px" aria-label="' + esc(lab) + '"' + (open ? "" : " disabled") + ">" +
+        top + '<span class="dot">' + (k + 1) + '</span><span class="yr">' + s.y + "</span>" + (k === cur ? '<span class="me" aria-hidden="true"><b>PB</b></span>' : "") + "</button>";
+    }).join("");
+    var finished = cur >= n;
+    var h = header() + '<div><h2>The Brady Years</h2><p class="muted">Every final of Paul Brady\'s career, from 1997 to 2025. Win each one to move on. Start at the bottom.</p></div>' +
+      '<div class="road-stats"><div><b><span class="st">★</span> ' + roadStarTotal() + '</b><span>of ' + roadPlayableCount() * 3 + ' stars</span></div><div><b>' + roadWonCount() + '</b><span>of ' + roadPlayableCount() + ' finals won</span></div><div><b>' + Math.min(cur + 1, n) + '</b><span>of ' + n + ' stops</span></div></div>' +
+      '<div class="road-key"><span><i class="ev-ai"></i>All-Ireland</span><span><i class="ev-wc"></i>World</span><span><i class="ev-us"></i>US Nationals</span><span><i class="lost"></i>Lost final</span></div>' +
+      (finished ? '<div class="banner good">Career complete. Six world titles, 11 All-Irelands, 11 US Nationals. Replay any final to collect every star.</div>' : "") +
+      '<div class="roadmap" style="height:' + H + 'px">' + svg + '<div class="rtop">' + (finished ? "🏆 The greatest of all time" : "2025 · Record 11th All-Ireland") + "</div>" + bans + nodes + "</div>";
+    return h;
+  }
+  function roadStageScreen() {
+    var i = G.roadIdx, s = ROAD[i], play = roadPlayable(s), b = roadBest(i), r = G.last, res = G.roadRes;
+    var h = header() + '<div><button class="linkbtn" data-act="roadMap">← The map</button></div>' + storyCardHTML(s);
+    if (!play) {
+      h += '<div class="panel">' + (s.res === "L"
+        ? "<h3>A final he lost</h3><p>Brady lost this one, and it stays in the story as it happened. There is no replaying it.</p>"
+        : "<h3>A title he won</h3><p>Brady won this final, but who he beat is not on record here yet, so there is no match to play.</p>") +
+        '<button class="btn" data-act="roadSeen">' + (i + 1 < ROAD.length ? "Continue to " + ROAD[i + 1].y + " →" : "Back to the map") + "</button></div>";
+      return h;
+    }
+    var you = roadBrady(s), opp = roadOpp(s);
+    if (r) h += matchPanel(r, null);
+    if (r && r.shown && !r.partial && res) {
+      var nx = i + 1 < ROAD.length ? ROAD[i + 1] : null;
+      h += '<div class="panel">' + (res.won
+        ? "<h3>" + (res.stars === 3 ? "A perfect final" : "Final won") + "</h3>" + starsHTML(res.stars, "road-stars") +
+          '<p class="small muted">' + (res.best ? "Your best here: " + res.best + " of 3 stars." : "") + (res.stars < 3 ? " " + (res.stars === 1 ? "Win in straight games for a second star." : "Give up " + ROAD_THREE + " points or fewer for the third star.") : "") + "</p>" +
+          (nx ? '<button class="btn" data-act="roadNext">Next stop: ' + nx.y + " " + esc(ROAD_EV[nx.ev].short) + " →</button>" : '<button class="btn" data-act="roadMap">See the whole career</button>') +
+          '<div class="row"><button class="btn ghost" data-act="roadPlay">Play again</button><button class="btn ghost" data-act="roadMap">The map</button></div>'
+        : "<h3>Not this time</h3><p>Brady won this final for real. Win it to keep the story going.</p>" +
+          '<div class="row"><button class="btn" data-act="roadPlay">Try again</button><button class="btn ghost" data-act="roadMap">The map</button></div>') + "</div>";
+      return h;
+    }
+    h += '<div class="panel match"><h3>Play this final</h3>' +
+      '<div class="names"><div class="side"><div class="nm">Brady</div><div class="rt">Rating ' + you.ovr + '</div></div><div class="vs">VS</div><div class="side r"><div class="nm">' + esc(surname(s.opp)) + '</div><div class="rt">Rating ' + opp.ovr + "</div></div></div>" +
+      '<p class="road-rule">' + starsHTML(b ? b.stars : 0, "stars") + " " + (b ? "Your best: " + b.stars + " of 3. " : "") + "<b>★</b> Win. <b>★★</b> Win in straight games. <b>★★★</b> Straight games, giving up " + ROAD_THREE + " points or fewer.</p>" +
+      '<p class="small muted">You are Paul Brady. Two games to 15 and a tiebreak to 11 if needed, like every match in the game.</p>' +
+      '<button class="btn big" data-act="roadPlay"' + (G.busy ? " disabled data-busy" : "") + ">Play the " + s.y + " final</button></div>";
     return h;
   }
 
@@ -2990,10 +3233,13 @@ if (typeof module !== "undefined") {
     else if (s === "shotHome") h = shotHomeScreen();
     else if (s === "shotPlay") h = shotPlayScreen();
     else if (s === "shotCard") h = shotCardScreen();
+    else if (s === "roadMap") h = roadMapScreen();
+    else if (s === "roadStage") h = roadStageScreen();
     else h = createScreen();
     if (G.last && !G.last.shown && G.busy) h = liveView(h, G.last);
     app.innerHTML = h;
     if (s === "shotPlay" && G.shot && !G.shot.game.done) smMount();
+    if (s === "roadMap" && G.roadScroll) { G.roadScroll = false; var cn = app.querySelector(".rn.cur") || app.querySelector(".rn"); if (cn && cn.scrollIntoView) cn.scrollIntoView({ block: "center" }); }
     var tr = app.querySelector(".tree");
     if (tr) { var col = tr.children[Number(tr.getAttribute("data-cur"))]; if (col) tr.scrollLeft = Math.max(0, col.offsetLeft - 12); }
     persist();
@@ -3039,6 +3285,13 @@ if (typeof module !== "undefined") {
       return { label: countyRoundName(ph, ph.ko.length - 1) + " · " + s.label, faces: mem(youIsA ? B : A),
         you: { short: youIsA ? s.na : s.nb, rating: cmpRating(ra), disp: Math.round(ra), pr: profOf(mem(youIsA ? A : B), ra) },
         opp: { short: youIsA ? s.nb : s.na, rating: cmpRating(rb), disp: Math.round(rb), pr: profOf(mem(youIsA ? B : A), rb) } };
+    }
+    if (kind === "roadPlay") {
+      var rs = ROAD[G.roadIdx]; if (!rs || !roadPlayable(rs) || !roadUnlocked(G.roadIdx)) return null;
+      var by = roadBrady(rs), bo = roadOpp(rs);
+      return { label: roadLabel(rs), faces: bo.flag === "Opponent" ? [] : [bo],
+        you: { short: "Brady", rating: by.ovr, disp: by.ovr, pr: profOf([by], by.ovr) },
+        opp: { short: surname(rs.opp), rating: bo.ovr, disp: bo.ovr, pr: profOf([bo], bo.ovr) } };
     }
     if (kind === "dailyPlay") {
       var day = dayIndex(Date.now()), d = G.daily;
@@ -3585,7 +3838,36 @@ if (typeof module !== "undefined") {
   acts.serveTap = function () { if (PLAN && PLAN.srvPos) serveResult(PLAN.srvPos()); };
   acts.serveSkip = function () { if (!PLAN) return; if (PLAN.srvRaf) cancelAnimationFrame(PLAN.srvRaf); PLAN.srvPos = null; closeOv(); advancePlan(); };
   acts.serveGo = function () { if (!PLAN) return; closeOv(); advancePlan(); };
-  ["play", "countyPlay", "dailyPlay"].forEach(function (n) {
+  /* The Brady Years */
+  acts.openRoad = function () { G.mode = "road"; G.last = null; G.roadRes = null; G.roadScroll = true; go("roadMap"); G.roadScroll = false; var cn = app.querySelector(".rn.cur") || app.querySelector(".rn"); if (cn && cn.scrollIntoView) cn.scrollIntoView({ block: "center" }); };
+  acts.roadMap = function () { if (G.busy) return; acts.openRoad(); };
+  acts.roadStop = function (b) {
+    var i = Number(b.getAttribute("data-i"));
+    if (!(i >= 0 && i < ROAD.length) || !roadUnlocked(i)) return;
+    G.roadIdx = i; G.roadRes = null; go("roadStage");
+  };
+  acts.roadSeen = function () {
+    var i = G.roadIdx; G.road.seen = G.road.seen || {}; G.road.seen[i] = 1; saveRoad();
+    if (i + 1 < ROAD.length) { G.roadIdx = i + 1; G.roadRes = null; go("roadStage"); } else acts.openRoad();
+  };
+  acts.roadNext = function () { if (G.busy) return; var i = G.roadIdx + 1; if (i >= ROAD.length || !roadUnlocked(i)) { acts.openRoad(); return; } G.roadIdx = i; G.roadRes = null; go("roadStage"); };
+  acts.roadPlay = function () {
+    var i = G.roadIdx, s = ROAD[i];
+    if (!s || !roadPlayable(s) || !roadUnlocked(i)) return;
+    var by = roadBrady(s), bo = roadOpp(s);
+    var m = FORCED ? takeForced(true) : playMatch(by.ovr, bo.ovr), won = m.winner === 0, stars = roadStars(won, m.games);
+    var games = m.games.map(function (g) { return { you: g.a, opp: g.b, seq: g.seq }; });
+    G.road.best = G.road.best || {};
+    var prev = G.road.best[i], best = Math.max(stars, prev ? prev.stars : 0);
+    if (stars > 0 && (!prev || stars >= prev.stars)) G.road.best[i] = { stars: stars, games: games.map(function (g) { return [g.you, g.opp]; }) };
+    saveRoad();
+    G.roadRes = { won: won, stars: stars, best: best };
+    var r = { label: roadLabel(s), you: { short: "Brady", rating: by.ovr }, opp: { short: surname(s.opp), rating: bo.ovr }, games: games, won: won };
+    r.onDone = function () { render(); };
+    G.last = r; G.busy = true; render(); revealMatch(r);
+    var mm = document.getElementById("match"); if (mm && mm.scrollIntoView) mm.scrollIntoView({ block: "nearest" });
+  };
+  ["play", "countyPlay", "dailyPlay", "roadPlay"].forEach(function (n) {
     var orig = acts[n];
     acts[n] = function (b) {
       if (G.busy || PLAN) return;
