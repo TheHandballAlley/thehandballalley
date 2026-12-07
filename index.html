@@ -1,5 +1,15 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>The Handball Alley</title>
+<meta name="description" content="The new handball mobile game. Play the finals of Paul Brady's career, aim every shot in Shot Maker and climb from Junior B to Senior. Free to play, no sign-up.">
+<link rel="canonical" href="https://thehandballalley.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thehandballalley.com/">
+<meta property="og:title" content="The Handball Alley: the new handball mobile game">
+<meta property="og:description" content="Free to play, no sign-up. The Brady Years, Shot Maker and Career mode.">
+<meta property="og:image" content="https://thehandballalley.com/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0a120d">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
 /* Layout: one narrow column, scoreboard-style numbers, a card that flips in on the draw */
@@ -294,6 +304,8 @@ h3.sub { margin: 14px 0 8px; }
 .hero { text-align: center; padding: 18px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .hero .kick { font-family: var(--f-display); font-weight: 600; font-size: 22px; letter-spacing: 0.32em; color: var(--accent); padding-left: 0.32em; }
 .hero .word { font-size: 104px; font-weight: 700; letter-spacing: 0.02em; line-height: 0.9; }
+.hero .word { position: relative; }
+.hero .beta { position: absolute; left: 100%; top: 4px; margin-left: 8px; font-family: var(--f-display); font-weight: 700; font-size: 15px; letter-spacing: 0.14em; line-height: 1; color: var(--accent-ink); background: var(--accent); border-radius: 5px; padding: 4px 6px 3px 8px; }
 .hero .tag { font-size: 20px; font-weight: 500; max-width: 24ch; margin-top: 10px; }
 .btn.big { font-size: 20px; min-height: 60px; border-radius: 14px; }
 .sec { font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
@@ -1719,7 +1731,7 @@ if (typeof module !== "undefined") {
     var lgStatus = lgLive ? lg.you.name + " \u00b7 " + (lg.ph.cup ? "Legends Cup" : "Legends League") : "Retired greats only. Knockout or league.";
     var initial = G.profile && G.profile.nick ? G.profile.nick.charAt(0).toUpperCase() : "?";
     var h = '<div class="top home-top"><div class="logo" role="img" aria-label="The Handball Alley">' + LOGO + '</div><button class="avatar" data-act="profile" aria-label="Your nickname">' + esc(initial) + "</button></div>" +
-      '<div class="hero"><div class="kick">THE HANDBALL</div><h1 class="word">ALLEY</h1><p class="tag">Draw a player. Win everything.</p></div>' +
+      '<div class="hero"><div class="kick">THE HANDBALL</div><h1 class="word">ALLEY<span class="beta">BETA</span></h1><p class="tag">Draw a player. Win everything.</p></div>' +
       '<button class="btn big" data-act="openClassic">Play The Handball Alley <span aria-hidden="true">\u2192</span></button>' +
       '<button class="btn ghost" data-act="toggleHow" aria-expanded="' + !!G.showHow + '">How it works</button>';
     if (G.showHow) {
