@@ -1727,6 +1727,7 @@ if (typeof module !== "undefined") {
     road: '<path d="M7 21c-3-2.5 0-5 5-5s8-2.5 5-5-8-1.5-6-5"/><circle class="a" cx="7" cy="21" r="1.6"/><circle class="a" cx="17" cy="11" r="1.6"/><circle class="a" cx="11" cy="6" r="1.6"/><path class="s" d="M13 2.5l.8 1.6 1.8.3-1.3 1.2.3 1.8-1.6-.8-1.6.8.3-1.8-1.3-1.2 1.8-.3z"/>',
     career: '<path d="M3 20.5h5v-5h5v-5h5V6"/><path class="s" d="M14.5 3.5H20V9M20 3.5l-6.2 6.2"/>',
     tables: '<path d="M3 20.5v-7h6v7M9 20.5V9h6v11.5M15 20.5v-5h6v5M2.5 20.5h19"/><circle class="a" cx="12" cy="5" r="1.8"/>',
+    classic: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M8.5 16.5h7" opacity=".5"/><circle class="a" cx="12" cy="10" r="3"/>',
     share: '<circle cx="9" cy="8" r="3"/><path d="M3.3 19.5a5.7 5.7 0 0 1 11.4 0"/><circle cx="16.4" cy="9.2" r="2.4"/><path d="M15.2 14.6a4.6 4.6 0 0 1 5.6 4.9"/><path class="s" d="M19.2 2.8v5M16.7 5.3h5"/>'
   };
   function icon(name, size, color) {
@@ -1747,7 +1748,7 @@ if (typeof module !== "undefined") {
     var initial = G.profile && G.profile.nick ? G.profile.nick.charAt(0).toUpperCase() : "?";
     var h = '<div class="top home-top"><div class="logo" role="img" aria-label="The Handball Alley">' + LOGO + '</div><button class="avatar" data-act="profile" aria-label="Your nickname">' + esc(initial) + "</button></div>" +
       '<div class="hero"><div class="kick">THE HANDBALL</div><h1 class="word">ALLEY<span class="beta">BETA</span></h1><p class="tag">Draw a player. Win everything.</p></div>' +
-      '<button class="btn big" data-act="openClassic">Play The Handball Alley <span aria-hidden="true">\u2192</span></button>' +
+      '<button class="btn big" data-act="openShot">Play The Handball Alley <span aria-hidden="true">\u2192</span></button>' +
       '<button class="btn ghost" data-act="toggleHow" aria-expanded="' + !!G.showHow + '">How it works</button>';
     if (G.showHow) {
       h += '<div class="panel"><ul class="rules">' +
@@ -1771,6 +1772,7 @@ if (typeof module !== "undefined") {
       '<div class="sec">Game modes</div>' +
       rowCard("openRoad", icon("road", 28), "The Brady Years", esc(roadHomeStatus()), roadCurrent() > 0 && roadCurrent() < ROAD.length ? '<span class="pill">Resume</span>' : roadCurrent() >= ROAD.length ? '<span class="arrow">\u203a</span>' : '<span class="pill">New</span>') +
       rowCard("openShot", icon("shot", 28), "Shot Maker", esc(G.shot && !G.shot.over ? "Run in progress: opponent " + (G.shot.idx + 1) + " of " + SHOT_OPPS + "." : "Real rallies. You aim every shot. Beat five opponents."), G.shot && !G.shot.over ? '<span class="pill">Resume</span>' : '<span class="pill">New</span>') +
+      rowCard("openClassic", icon("classic", 28), "Classic", "Draw a player. League, knockout, then doubles.", '<span class="arrow">\u203a</span>') +
       rowCard("openWeekly", icon("weekly", 28), "Weekly challenge", esc(wkStatus), wr ? '<span class="arrow">\u203a</span>' : '<span class="pill">' + (inProg ? "Resume" : "Play") + "</span>") + champLine() +
       rowCard("openCounty", icon("county", 28), "County Championship", esc(cStatus), cp && cp.stage === "champ" ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
       rowCard("openLegends", icon("legends", 28), "Legends Only", esc(lgStatus), lgLive ? '<span class="pill">Resume</span>' : '<span class="arrow">\u203a</span>') +
