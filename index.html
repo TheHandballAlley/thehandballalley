@@ -1565,6 +1565,21 @@ if (typeof module !== "undefined") {
         .catch(function (e) { if (!done) { done = true; clearTimeout(timer); reject(e); } });
     });
   }
+  /* ---------- anonymous play tracking: which modes get opened and played. Random ids only, no names. ---------- */
+  var TRACK_ACTS = { home: 1, openClassic: 1, openWeekly: 1, openDaily: 1, openShot: 1, openLegends: 1, openCounty: 1, openCareer: 1, openRoad: 1, openTables: 1,
+    startWeekly: 1, startSingles: 1, startDoubles: 1, startRandom: 1, startSeason: 1, startCup: 1, startCounty: 1, startCreated: 1, newCareer: 1,
+    play: 1, roadPlay: 1, countyPlay: 1, dailyPlay: 1, shotGo: 1, shotNew: 1, legStart: 1, legNew: 1, again: 1, goFinal: 1,
+    shareGame: 1, shareStory: 1, shareNative: 1, shareChamp: 1, saveNick: 1, train: 1 };
+  function rid() { return (Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + "0000000000").replace(/[^a-z0-9]/g, "").slice(0, 12); }
+  var TRK = { vid: null, sid: null };
+  try { TRK.vid = localStorage.getItem("hba_vid"); if (!/^[a-z0-9]{8,16}$/.test(TRK.vid || "")) { TRK.vid = rid(); localStorage.setItem("hba_vid", TRK.vid); } } catch (e) { TRK.vid = rid(); }
+  try { TRK.sid = sessionStorage.getItem("hba_sid"); if (!/^[a-z0-9]{8,16}$/.test(TRK.sid || "")) { TRK.sid = rid(); sessionStorage.setItem("hba_sid", TRK.sid); } } catch (e) { TRK.sid = rid(); }
+  function track(act) {
+    if (!API || !TRACK_ACTS[act] || !/^[a-z0-9]{8,16}$/.test(TRK.vid || "") || !/^[a-z0-9]{8,16}$/.test(TRK.sid || "")) return;
+    var qs = "action=event&vid=" + TRK.vid + "&sid=" + TRK.sid + "&mode=" + encodeURIComponent(G.mode || "none") + "&act=" + encodeURIComponent(act);
+    try { fetch(API + (API.indexOf("?") >= 0 ? "&" : "?") + qs, { keepalive: true }).catch(function () {}); } catch (e) {}
+  }
+  setTimeout(function () { track("home"); }, 0);
   if (API) {
     setTimeout(loadChampion, 0);
     api({ action: "ping" }).then(function (j) { G.online = !!(j && j.ok); if (G.screen === "home" || G.screen === "weeklyHome") render(); })
@@ -3803,8 +3818,8 @@ if (typeof module !== "undefined") {
     if (G.skipReveal && e.target.closest && e.target.closest("#match")) { G.skipReveal(); return; }
     var b = e.target.closest("[data-act]");
     if (!b || b.disabled || G.drawing) return;
-    var f = acts[b.getAttribute("data-act")];
-    if (f) f(b);
+    var an = b.getAttribute("data-act"), f = acts[an];
+    if (f) { f(b); track(an); }
   });
   document.addEventListener("change", function (e) { if (e.target && e.target.id === "county-select") G.pickCounty = e.target.value; });
   document.addEventListener("input", function (e) { if (e.target && e.target.id === "player-name") { G.create.name = e.target.value; refreshCreateButton(); } });
