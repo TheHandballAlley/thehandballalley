@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>The Handball Alley</title>
-<meta name="description" content="The new handball mobile game. Play the finals of Paul Brady's career, aim every shot in Shot Maker and climb from Junior B to Senior. Free to play, no sign-up.">
+<meta name="description" content="The new handball mobile game. Aim every shot in Shot Maker, play the finals of Paul Brady's career and climb from Junior B to Senior. Free to play, no sign-up.">
 <link rel="canonical" href="https://thehandballalley.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://thehandballalley.com/">
@@ -1752,18 +1752,18 @@ if (typeof module !== "undefined") {
       '<button class="btn ghost" data-act="toggleHow" aria-expanded="' + !!G.showHow + '">How it works</button>';
     if (G.showHow) {
       h += '<div class="panel"><ul class="rules">' +
-        '<li><span class="tag">1</span><span>Draw a player at random. Play a league, then the knockout championship.</span></li>' +
-        '<li><span class="tag">2</span><span>Draw a doubles partner and do it all again as a pair.</span></li>' +
-        '<li><span class="tag">3</span><span>A match is two games to 15. At one game each, a tiebreak to 11 decides it. Only the server scores.</span></li>' +
-        '<li><span class="tag">4</span><span>Before each match, read the matchup and pick a game plan. Then answer a quick handball question: get it right for a small edge. If you fall well behind late in a game, or reach a tiebreak, you get one timeout per match. In a tiebreak, time your serve for an edge on your serves. On every match point, for or against you, go for a kill shot. Each match point you save makes the next one harder.</span></li>' +
-        '<li><span class="tag">5</span><span>Win every match for a perfect season.</span></li></ul>' +
+        '<li><span class="tag">1</span><span>Draw a player at random. You face five opponents in a row, each a game to ' + SHOT_TO + '. The last one is the best player in the game.</span></li>' +
+        '<li><span class="tag">2</span><span>When the ball comes to you, draw a line to where you want to hit it: the front wall, a side wall first, or the roof. Be quick, you have a 2-second shot clock.</span></li>' +
+        '<li><span class="tag">3</span><span>Low shots are hard to return but risky: aim too low and the ball skips. A roof shot is safe and pushes them deep.</span></li>' +
+        '<li><span class="tag">4</span><span>Only the server scores. Win a rally on their serve and the serve is yours.</span></li>' +
+        '<li><span class="tag">5</span><span>Beat all five to complete the run. Your player\'s rating decides how accurate your shots are.</span></li></ul>' +
         '<h3 class="sub">Other ways to play</h3><ul class="rules">' +
+        '<li><span class="tag ti">' + icon("classic", 18) + '</span><span>Classic: draw a player, play a league and then the knockout championship, then draw a doubles partner and do it all again. Matches are two games to 15, with a tiebreak to 11.</span></li>' +
         '<li><span class="tag ti">' + icon("road", 18) + '</span><span>The Brady Years: play through every final of Paul Brady\'s career, from 1997 to 2025, on a map. Win each final to move on and earn up to three stars. Finals he lost are stops in the story, told as they happened.</span></li>' +
         '<li><span class="tag ti">' + icon("daily", 18) + '</span><span>Daily draw: one match a day. Everyone gets the same two players. Win on back-to-back days to build a streak.</span></li>' +
         '<li><span class="tag ti">' + icon("weekly", 18) + '</span><span>Weekly challenge: the same draw for everyone all week. Play as often as you like. Your best result goes on the online table.</span></li>' +
         '<li><span class="tag ti">' + icon("county", 18) + '</span><span>County Championship: pick a county and win a 32-county knockout. Each tie is two singles and a doubles.</span></li>' +
         '<li><span class="tag ti">' + icon("legends", 18) + '</span><span>Legends Only: draw a retired great and take on the rest in a knockout or a league.</span></li>' +
-        '<li><span class="tag ti">' + icon("shot", 18) + '</span><span>Shot Maker: play real rallies on a four-wall court, aiming every shot yourself by drawing a line to the front wall. Beat five opponents in a row.</span></li>' +
         '<li><span class="tag ti">' + icon("career", 18) + '</span><span>Career: build your own player, train before every match, and climb from Junior B to Senior.</span></li></ul></div>';
     }
     if (G.homeMsg) h += '<div class="banner good">' + esc(G.homeMsg) + "</div>";
